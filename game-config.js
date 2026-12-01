@@ -135,7 +135,7 @@ window.DOMOUPRAV_CONFIG = {
       ]
     },
     {
-      "category": "Пожаротушение",
+      "category": "Противопожарные системы",
       "wear": 10,
       "materialOnly": true,
       "materialCost": 10,
@@ -161,37 +161,36 @@ window.DOMOUPRAV_CONFIG = {
       ]
     }
   ],
+  "houseEquipment": {
+    "cleaning": { "name": "Клининговая компания", "costPerSquareMeter": 1 },
+    "pumpStation": { "name": "Насосная", "maintenanceCost": 5 },
+    "itp": { "name": "ИТП", "maintenanceCost": 5 },
+    "fireAlarm": { "name": "Пожарная сигнализация", "maintenanceCost": 2 },
+    "fireSuppression": { "name": "Пожаротушение", "maintenanceCost": 3 },
+    "garbageChute": { "name": "Мусоропровод", "maintenanceCost": 1 },
+    "elevators": { "name": "Лифты", "maintenanceCost": 4 }
+  },
+  "houseClasses": {
+    "economy": { "name": "Эконом", "areaMin": 5, "areaMax": 20, "ageMin": 10, "ageMax": 20, "requestsMin": 1, "requestsMax": 3, "collectionBonusPercent": 0, "equipment": ["pumpStation", "garbageChute"] },
+    "business": { "name": "Бизнес", "areaMin": 10, "areaMax": 25, "ageMin": 0, "ageMax": 15, "requestsMin": 1, "requestsMax": 2, "collectionBonusPercent": 10, "equipment": ["pumpStation", "itp", "fireAlarm", "elevators"] },
+    "premium": { "name": "Премиум", "areaMin": 10, "areaMax": 30, "ageMin": 0, "ageMax": 10, "requestsMin": 0, "requestsMax": 2, "collectionBonusPercent": 15, "equipment": ["pumpStation", "itp", "fireAlarm", "fireSuppression", "elevators"] }
+  },
   "houses": [
-    {
-      "name": "Дом на Садовой",
-      "address": "ул. Садовая, 12",
-      "area": 8,
-      "age": 2
-    },
-    {
-      "name": "Дом у парка",
-      "address": "ул. Парковая, 5",
-      "area": 10,
-      "age": 4
-    },
-    {
-      "name": "Дом на Речной",
-      "address": "наб. Речная, 8",
-      "area": 12,
-      "age": 7
-    },
-    {
-      "name": "Дом на площади",
-      "address": "пл. Центральная, 3",
-      "area": 15,
-      "age": 10
-    },
-    {
-      "name": "Дом у вокзала",
-      "address": "ул. Вокзальная, 21",
-      "area": 20,
-      "age": 13
-    }
+    { "name": "Дом на Садовой", "address": "ул. Садовая, 12", "houseClass": "economy" },
+    { "name": "Дом у вокзала", "address": "ул. Вокзальная, 21", "houseClass": "economy" },
+    { "name": "Дом на Кирова", "address": "ул. Кирова, 7", "houseClass": "economy" },
+    { "name": "Дом на Школьной", "address": "ул. Школьная, 4", "houseClass": "economy" },
+    { "name": "Дом на Тихой", "address": "ул. Тихая, 16", "houseClass": "economy" },
+    { "name": "Дом у парка", "address": "ул. Парковая, 5", "houseClass": "business" },
+    { "name": "Дом на Речной", "address": "наб. Речная, 8", "houseClass": "business" },
+    { "name": "Дом на площади", "address": "пл. Центральная, 3", "houseClass": "business" },
+    { "name": "Дом на Сосновой", "address": "ул. Сосновая, 11", "houseClass": "business" },
+    { "name": "Дом на Лесной", "address": "ул. Лесная, 18", "houseClass": "business" },
+    { "name": "ЖК «Панорама»", "address": "пр-т Мира, 40", "houseClass": "premium" },
+    { "name": "ЖК «Резиденция»", "address": "ул. Набережная, 2", "houseClass": "premium" },
+    { "name": "ЖК «Северный»", "address": "ул. Северная, 30", "houseClass": "premium" },
+    { "name": "ЖК «Солнечный»", "address": "ул. Солнечная, 6", "houseClass": "premium" },
+    { "name": "ЖК «Олимп»", "address": "пр-т Победы, 15", "houseClass": "premium" }
   ],
   "roles": {
     "plumber": {
@@ -465,7 +464,7 @@ window.DOMOUPRAV_CONFIG = {
     "Дорожное покрытие": 16,
     "Отопление": 11,
     "ИТП": 6,
-    "Пожаротушение": 16,
+    "Противопожарные системы": 16,
     "Лифты": 16
   },
   "problemConsequences": {
@@ -478,7 +477,7 @@ window.DOMOUPRAV_CONFIG = {
     "Дорожное покрытие": "Повторные заявки на ремонт и уборку",
     "Отопление": "Заявка на ремонт каждую зиму",
     "ИТП": "Повторные заявки на ремонт ИТП",
-    "Пожаротушение": "Сезонные расходы на материалы",
+    "Противопожарные системы": "Сезонные расходы на материалы",
     "Лифты": "Сезонные расходы на материалы"
   },
   "requests": [
@@ -635,7 +634,18 @@ window.DOMOUPRAV_CONFIG = {
       "payout": 45,
       "type": "paid",
       "icon": "⚒"
-    }
+    },
+    { "title": "Сбой насосной станции", "category": "Сантехника", "description": "Насосная не поддерживает давление воды в доме.", "labor": 3, "cost": 0, "materialCost": 5, "icon": "⌁", "requiredEquipmentId": "pumpStation", "coveredByServiceId": "pumpStation" },
+    { "title": "Неисправность ИТП", "category": "Сантехника", "description": "Индивидуальный тепловой пункт требует диагностики и ремонта.", "labor": 3, "cost": 0, "materialCost": 5, "icon": "⌁", "requiredEquipmentId": "itp", "coveredByServiceId": "itp" },
+    { "title": "Неисправна пожарная сигнализация", "category": "Электрика", "description": "Оборудование пожарной сигнализации не работает штатно.", "labor": 2, "cost": 0, "materialCost": 4, "icon": "ϟ", "requiredEquipmentId": "fireAlarm", "coveredByServiceId": "fireAlarm" },
+    { "title": "Неисправна система пожаротушения", "category": "Общестрой", "description": "Система пожаротушения требует обслуживания.", "labor": 2, "cost": 0, "materialCost": 4, "icon": "⚠", "requiredEquipmentId": "fireSuppression", "coveredByServiceId": "fireSuppression" },
+    { "title": "Лифт не работает", "category": "Общестрой", "description": "Лифт остановился и требует диагностики подрядчиком.", "labor": 3, "cost": 0, "materialCost": 5, "icon": "⇅", "requiredEquipmentId": "elevators", "coveredByServiceId": "elevators" },
+    { "title": "Забился мусоропровод", "category": "Уборка", "description": "Мусоропровод засорился и требует прочистки.", "labor": 2, "cost": 0, "materialCost": 3, "icon": "▤", "requiredEquipmentId": "garbageChute", "coveredByServiceId": "garbageChute" },
+    { "title": "Не работает шлагбаум", "category": "Общестрой", "description": "Шлагбаум не открывает въезд во двор.", "labor": 2, "cost": 0, "materialCost": 3, "icon": "⛔", "requiredImprovementId": "barriers", "coveredByServiceId": "barriers" },
+    { "title": "Не закрывается калитка", "category": "Общестрой", "description": "Калитка ограждённой территории не запирается.", "labor": 2, "cost": 0, "materialCost": 3, "icon": "🚪", "requiredImprovementId": "closedTerritory", "coveredByServiceId": "closedTerritory" },
+    { "title": "Не работает камера видеонаблюдения", "category": "Электрика", "description": "Одна из установленных камер не передаёт изображение.", "labor": 2, "cost": 0, "materialCost": 3, "icon": "◉", "requiredImprovementId": "cameras", "coveredByServiceId": "cameras" },
+    { "title": "Неполадки с оборудованием сотовой вышки", "category": "Электрика", "description": "Оборудование сотовой вышки требует ремонта.", "labor": 2, "cost": 0, "materialCost": 3, "icon": "⌁", "requiredImprovementId": "cellTower", "coveredByServiceId": "cellTower" },
+    { "title": "Неисправность арендуемой площади", "category": "Общестрой", "description": "В помещении, переданном в аренду, требуется мелкий ремонт.", "labor": 2, "cost": 0, "materialCost": 3, "icon": "⌂", "requiredImprovementId": "rentSpace", "coveredByServiceId": "rentSpace" }
   ],
   "economy": {
     "startingCompanyName": "",
@@ -663,7 +673,17 @@ window.DOMOUPRAV_CONFIG = {
     "capitalRepairQuestionModifier": 0,
     "tariffOssSkippedReputationBonus": 1,
     "historyEntriesKept": 12,
-    "tariffOssQuestionModifierMultiplier": 1
+    "tariffOssQuestionModifierMultiplier": 1,
+    "homeImprovements": [
+      { "id": "barriers", "name": "Поставить шлагбаумы", "description": "Установить шлагбаумы на въездах во двор.", "questionModifier": 2, "maintenanceIncrease": 2, "incomePerTurn": 0, "classPlus": 1, "maxCopies": 3 },
+      { "id": "closedTerritory", "name": "Закрытая территория", "description": "Ограничить свободный проход на придомовую территорию.", "questionModifier": 2, "maintenanceIncrease": 1, "incomePerTurn": 0, "classPlus": 1, "maxCopies": 1 },
+      { "id": "cameras", "name": "Камеры видеонаблюдения", "description": "Установить камеры видеонаблюдения на территории дома.", "questionModifier": 4, "maintenanceIncrease": 2, "incomePerTurn": 0, "classPlus": 1, "maxCopies": 5 },
+      { "id": "cellTower", "name": "Заявка по сотовым вышкам", "description": "Разрешить размещение сотовой вышки на доме.", "questionModifier": 5, "maintenanceIncrease": 0, "incomePerTurn": 30, "collectionModifierPercent": -10, "maxCopies": 10 },
+      { "id": "rentSpace", "name": "Сдача площади в аренду", "description": "Сдавать общую площадь дома под аренду.", "questionModifier": 2, "maintenanceIncrease": 0, "incomePerTurn": 10, "collectionModifierPercent": -2, "maxCopies": 4 }
+    ],
+    "specialActions": {
+      "sealGarbageChute": { "name": "Заварить мусоропровод", "description": "Вывести мусоропровод из эксплуатации и прекратить заявки на его прочистку.", "questionModifier": 0, "requiredEquipmentId": "garbageChute" }
+    }
   },
   "rules": {
     "inspectionSeasonIndices": [
@@ -685,7 +705,7 @@ window.DOMOUPRAV_CONFIG = {
     "problemRepairContractorSalaryShare": 0.5,
     "problemRepairContractorCalloutFee": 10,
     "problemRepairBulkDiscountPerStagePercent": 2,
-    "problemRepairMaterialOnlyCategories": ["Лифты", "Пожаротушение", "ИТП"],
+    "problemRepairMaterialOnlyCategories": ["Лифты", "Противопожарные системы", "ИТП"],
     "problemRepairContractorSalaryByCategory": { "Сантехника": 20, "Электрика": 15, "Общестрой": 20, "Уборка": 15 },
     "problemEmergencyCompensationMinimum": 10,
     "marketExecutors": 3,

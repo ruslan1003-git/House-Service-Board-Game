@@ -1,0 +1,45 @@
+#contractor-management-panel { margin:16px 0; padding:20px; border:1px solid #e4e6d9; border-radius:12px; background:#fffefa; color:#354638; }
+#contractor-management-panel[hidden] { display:none !important; }
+#contractor-management-panel .panel-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:10px; }
+#contractor-management-panel .panel-heading h2 { margin:3px 0 0; font:800 21px/1.2 "Manrope",sans-serif; }
+.contractor-pending-count { flex:0 0 auto; padding:6px 10px; border-radius:20px; background:#f0f3e8; color:#64794a; font-size:12px; font-weight:700; }
+.contractor-panel-note { margin:8px 0 14px; color:#6f7568; font-size:13px; line-height:1.5; }
+.contractor-management-list { display:grid; gap:8px; }
+.contractor-management-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px, .9fr); align-items:center; gap:14px; padding:11px 12px; border:1px solid #ecece4; border-radius:8px; background:#fff; }
+.contractor-management-title { display:grid; gap:4px; min-width:0; }
+.contractor-management-title b { color:#354638; font-size:13px; line-height:1.35; }
+.contractor-management-title span { color:#777d70; font-size:11px; line-height:1.4; }
+.contractor-management-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.contractor-management-controls select,.dev-control-group #dev-contractor-house,.dev-control-group #dev-contractor-service,.dev-control-group #dev-contractor-vendor { min-width:0; width:100%; min-height:38px; padding:7px 9px; border:1px solid #dfe3d5; border-radius:6px; background:#fffefa; color:#354638; font:500 12px "DM Sans",sans-serif; }
+.contractor-save-button { min-width:92px; padding:8px 12px; border:0; border-radius:6px; background:#28533d; color:#fff; font:700 12px "DM Sans",sans-serif; cursor:pointer; }
+.contractor-save-button:disabled { background:#e9ece3; color:#9da494; cursor:not-allowed; }
+#dev-tools-panel .dev-control-group:has(#dev-contractor-house) { border-color:#dfe7d5; }
+#dev-tools-panel .dev-control-group:has(#dev-contractor-house) .dev-tool-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#dev-tools-panel .dev-control-group:has(#dev-contractor-house) .dev-wide-button { min-height:38px; }
+@media(max-width:760px) {
+  #contractor-management-panel { padding:15px; }
+  .contractor-management-row { grid-template-columns:minmax(0,1fr); gap:9px; }
+  .contractor-management-controls { grid-template-columns:minmax(0,1fr) auto; }
+}
+@media(max-width:520px) {
+  #contractor-management-panel .panel-heading { align-items:flex-start; flex-direction:column; gap:7px; }
+  .contractor-management-controls { grid-template-columns:minmax(0,1fr); }
+  .contractor-save-button { width:100%; }
+  #dev-tools-panel .dev-control-group:has(#dev-contractor-house) .dev-tool-actions { grid-template-columns:minmax(0,1fr); }
+}
+.contractor-skip-button { justify-self:start; margin:0 0 12px; padding:8px 12px; border:1px solid #dfe4d4; border-radius:6px; background:#f6f7f1; color:#5f6e54; font:600 12px "DM Sans",sans-serif; cursor:pointer; }
+.contractor-skip-button:hover { background:#edf1e6; }
+
+.house-equipment-badge.service-assigned,.house-improvement-badge.service-assigned { color:#317c49 !important; background:#e4f0e2 !important; border-color:#a9c7a2 !important; }
+.house-equipment-badge.service-unassigned,.house-improvement-badge.service-unassigned { color:#bd3e39 !important; background:#fae8e4 !important; border-color:#e4aaa1 !important; }
+.house-equipment-badge.sealed-equipment .sealed-equipment-letter { text-decoration:line-through; text-decoration-thickness:1.5px; }
+/* Collapsible year and turn groups in developer history. */
+.dev-platform .event-log .log-year-group, .dev-platform .event-log .log-turn-group { border:1px solid #e5e9dd; border-radius:10px; background:#fffefa; overflow:hidden; }
+.dev-platform .event-log .log-year-group + .log-year-group { margin-top:8px; }
+.dev-platform .event-log .log-year-group > summary, .dev-platform .event-log .log-turn-group > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; cursor:pointer; color:#34483a; font-weight:700; list-style-position:inside; }
+.dev-platform .event-log .log-year-group > summary { background:#f1f5eb; }
+.dev-platform .event-log .log-turn-group > summary { background:#f8f8f2; font-size:.94em; }
+.dev-platform .event-log .log-year-group > summary span, .dev-platform .event-log .log-turn-group > summary span { color:#778174; font-size:.85em; font-weight:500; }
+.dev-platform .event-log .log-year-turns { display:grid; gap:6px; padding:8px; }
+.dev-platform .event-log .log-turn-entries { padding:0 10px 6px; }
+

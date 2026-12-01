@@ -12,6 +12,8 @@
     seasons: "Сезоны",
     seasonIcons: "Значки сезонов",
     houseProblems: "Проблемы домов",
+    houseEquipment: "Инженерное оборудование и БО",
+    houseClasses: "Классы домов",
     houses: "Дома",
     roles: "Должности и базовые параметры",
     employees: "Соискатели рынка труда",
@@ -23,7 +25,8 @@
     rules: "Правила и коэффициенты"
   };
   const labels = {
-    name: "Название", address: "Адрес", area: "Площадь", age: "Возраст дома, лет", category: "Категория",
+    name: "Название", address: "Адрес", area: "Площадь", age: "Возраст дома, лет", houseClass: "Класс дома", equipment: "Инженерное оборудование", category: "Категория",
+    costPerSquareMeter: "Клининг, ₽ за м²", maintenanceCost: "Обслуживание оборудования, ₽ / ход", areaMin: "Минимальная площадь", areaMax: "Максимальная площадь", ageMin: "Минимальный возраст, лет", ageMax: "Максимальный возраст, лет", requestsMin: "Минимум заявок за ход", requestsMax: "Максимум заявок за ход", collectionBonusPercent: "Бонус собираемости, п.п.", collectionModifierPercent: "Изменение собираемости, п.п.",
     wear: "Износ, %", tasks: "Работы по последствиям", seasonal: "Сезоны появления (лето 0, осень 1, зима 2, весна 3)",
     materialOnly: "Требуются только материалы", materialCost: "Стоимость материалов, ₽", title: "Название работы",
     labor: "Трудозатраты", role: "Должность", productivity: "Продуктивность", salary: "Зарплата / ожидания, ₽",
@@ -32,9 +35,9 @@
     payout: "Доход за платную заявку, ₽", damageCompensation: "Компенсация ущерба, ₽", symbol: "Символ",
     startingCompanyName: "Название УК при старте", startingHouseName: "Стартовый дом", startingCapital: "Стартовый бюджет, ₽",
     startingReputation: "Стартовая репутация", startingArea: "Стартовая площадь", tariffPerSquareMeter: "Тариф за м², ₽",
-    baseMaintenancePerHouse: "Базовое обслуживание одного дома, ₽", bankruptcyThreshold: "Порог банкротства, ₽",
+    baseMaintenancePerHouse: "Старое поле БО (не используется): БО рассчитывается из площади и оборудования", bankruptcyThreshold: "Порог банкротства, ₽",
     collectionMinPercent: "Минимальная собираемость, %", collectionMaxPercent: "Максимальная собираемость, %",
-    requestsPerHousePerSeason: "Заявок на дом за сезон", contractorMarkup: "Надбавка подрядчика, ₽", materialCostPerUnit: "Себестоимость единицы материала, ₽", materialMarketPriceMultiplier: "Множитель рыночной цены материалов", engineerMaterialPurchaseUnits: "Объём закупки материалов инженером, ед.",
+    requestsPerHousePerSeason: "Старое поле заявок (не используется): число задаётся классом дома", contractorMarkup: "Надбавка подрядчика, ₽", materialCostPerUnit: "Себестоимость единицы материала, ₽", materialMarketPriceMultiplier: "Множитель рыночной цены материалов", engineerMaterialPurchaseUnits: "Объём закупки материалов инженером, ед.",
     capitalBarScale: "Масштаб шкалы капитала", capitalBarFillMaxPercent: "Максимум заполнения шкалы, %",
     inspectionSeasonIndices: "Сезоны осмотра (индексы)", annualReportSeasonIndex: "Сезон годового отчёта (индекс)",
     maxRequestLabor: "Максимум трудозатрат в заявке", problemRepairLaborCostMultiplier: "Множитель стоимости работ по проблемам",
@@ -120,6 +123,7 @@
     return `Значение ${index + 1}`;
   }
   function optionsFor(key) {
+    if (key === "houseClass") return Object.entries(config.houseClasses || {}).map(([id, spec]) => [id, spec.name || id]);
     if (key === "type") return [["ordinary", "Обычная"], ["emergency", "Аварийная"], ["emergencyDamage", "Аварийная с ущербом"], ["paid", "Платная"]];
     if (key === "category") return ["Сантехника", "Электрика", "Уборка", "Общестрой", "Кровля", "Фасад", "Водоснабжение", "Водоотведение", "Электроснабжение", "Дорожное покрытие", "Подвал", "Отопление", "ИТП", "Пожаротушение", "Лифты"].map(item => [item, item]);
     if (key === "role") return Object.entries(config.roles || {}).map(([id, role]) => [id, role.name || id]);
@@ -131,7 +135,7 @@
 
   function render() {
     form.replaceChildren();
-    const orderedKeys = ["economy", "rules", "oss", "roles", "employees", "houses", "requests", "houseProblems", "problemCardCounts", "problemConsequences", "companyNameDefaults", "seasons", "seasonIcons", "version"];
+    const orderedKeys = ["economy", "rules", "oss", "houseEquipment", "houseClasses", "roles", "employees", "houses", "requests", "houseProblems", "problemCardCounts", "problemConsequences", "companyNameDefaults", "seasons", "seasonIcons", "version"];
     orderedKeys.forEach(key => { if (Object.hasOwn(config, key)) form.append(renderObject(config[key], [key], readableKey(key), true)); });
   }
 

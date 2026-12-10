@@ -175,6 +175,13 @@ window.DOMOUPRAV_CONFIG = {
     "business": { "name": "Бизнес", "areaMin": 10, "areaMax": 25, "ageMin": 0, "ageMax": 15, "requestsMin": 1, "requestsMax": 2, "collectionBonusPercent": 10, "equipment": ["pumpStation", "itp", "fireAlarm", "elevators"] },
     "premium": { "name": "Премиум", "areaMin": 10, "areaMax": 30, "ageMin": 0, "ageMax": 10, "requestsMin": 0, "requestsMax": 2, "collectionBonusPercent": 15, "equipment": ["pumpStation", "itp", "fireAlarm", "fireSuppression", "elevators"] }
   },
+  "developers": [
+    { "id": "gorstroy", "name": "ООО «Горстрой»" },
+    { "id": "novy-kvartal", "name": "ГК «Новый квартал»" },
+    { "id": "domprofi", "name": "ООО «ДомПрофи»" },
+    { "id": "vysota", "name": "СЗ «Высота»" },
+    { "id": "regionzhilstroy", "name": "ООО «РегионЖилСтрой»" }
+  ],
   "houses": [
     { "name": "Дом на Садовой", "address": "ул. Садовая, 12", "houseClass": "economy" },
     { "name": "Дом у вокзала", "address": "ул. Вокзальная, 21", "houseClass": "economy" },
@@ -706,7 +713,19 @@ window.DOMOUPRAV_CONFIG = {
     "engineerInspectionReduction": 1,
     "inspectionCardsPerThreeHouseYears": 1,
     "warrantyAgeYears": 3,
+    "developerStatusTransitionChance": 0.01,
+    "developerWarrantyAgeYears": 5,
+    "developerPretrialSuccessChanceByStatus": { "operational": 0.9, "financialProblems": 0.5, "bankrupting": 0.1 },
+    "developerPretrialRepairFractionByStatus": { "operational": 1, "financialProblems": 0.5, "bankrupting": 0.5 },
+    "developerPretrialMinimumProblemsByStatus": { "financialProblems": 2, "bankrupting": 1 },
+    "developerWarrantyReimbursementPercentByStatus": { "operational": 1, "financialProblems": 0.8, "bankrupting": 0.3 },
+    "developerWarrantyCourtTurns": 4,
     "warrantyCourtFee": 50,
+    "developerWarrantyWinChanceByLegalStrength": [
+      0.3,
+      0.5,
+      0.6
+    ],
     "warrantySuccessChanceByLegalStrength": [
       0.3,
       0.5,

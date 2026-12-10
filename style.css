@@ -1140,3 +1140,39 @@ button:focus-visible,a:focus-visible { outline: 3px solid #adc75f; outline-offse
   .contractor-sign-button { width:100%; }
   .team-member .worker-info { padding-top:20px; }
 }
+
+/* Developer status directory and house-card builder status. */
+.developer-directory-block { margin-bottom: 12px; }
+.developer-table-wrap { width:100%; overflow-x:auto; }
+.developer-table { width:100%; border-collapse:collapse; color:#405143; font-size:12px; text-align:left; }
+.developer-table th,.developer-table td { padding:8px 11px; border-bottom:1px solid #eceee5; }
+.developer-table thead th { background:#f6f7f0; color:#777f70; font-size:10px; font-weight:700; }
+.developer-table tbody tr:last-child th,.developer-table tbody tr:last-child td { border-bottom:0; }
+.developer-table tbody th { font-weight:600; }
+.developer-table .developer-status { font-size:11px; font-weight:600; }
+.developer-table tr.is-operating .developer-status { color:#478144; }
+.developer-table tr.is-bankrupt .developer-status { color:#a54c43; }
+.developer-table td:nth-child(3),.developer-table td:nth-child(4) { text-align:center; }
+@media(max-width:520px) { .developer-table th,.developer-table td { padding:7px 6px; font-size:10px; } .developer-table thead th { font-size:9px; } }
+.house-developer-name { cursor:help; }
+.house-developer-name.developer-bankrupt-name { color:#9a625c; text-decoration:line-through; text-decoration-color:#b44; text-decoration-thickness:1.5px; }
+/* House renaming dialog with live character counter. */
+.house-rename-overlay { position:fixed; z-index:10000; inset:0; display:grid; place-items:center; padding:18px; background:#1b2b2273; }
+.house-rename-dialog { width:min(100%,420px); padding:22px; border:1px solid #dfe5d6; border-radius:12px; background:#fffefa; color:#34463a; box-shadow:0 18px 60px #15251c40; }
+.house-rename-dialog .section-label { margin:0 0 6px; color:#77845f; font-size:10px; letter-spacing:1.2px; }
+.house-rename-dialog h2 { margin:0 0 17px; font-size:20px; }
+.house-rename-dialog form { display:grid; gap:8px; }
+.house-rename-dialog form>label { color:#5f6b5b; font-size:12px; }
+.house-rename-dialog input { width:100%; min-height:42px; padding:9px 11px; border:1px solid #cfd8c7; border-radius:7px; color:#34463a; font:500 15px "Manrope",sans-serif; }
+.house-rename-dialog input:focus { outline:2px solid #a6c381; outline-offset:1px; }
+.house-rename-counter-row { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#83897d; font-size:11px; }
+.house-rename-counter-row output { color:#547343; font-weight:700; font-variant-numeric:tabular-nums; }
+.house-rename-counter-row output.is-invalid { color:#a7463c; }
+.house-rename-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+.house-rename-actions button { min-height:38px; padding:8px 14px; border:1px solid #dce2d4; border-radius:6px; background:#f7f8f2; color:#445343; font:600 12px "Manrope",sans-serif; cursor:pointer; }
+.house-rename-actions button.primary-button { border-color:#28533d; background:#28533d; color:#fff; }
+@media(max-width:520px) { .house-rename-dialog { padding:18px; } .house-rename-counter-row { align-items:flex-start; } }
+/* Match the existing equipment/improvement popovers on other house-card details. */
+.house-info-tooltip,.house-problem-tooltip { position:relative; cursor:help; outline:none; }
+.house-info-tooltip::after,.house-problem-tooltip::after { position:absolute; z-index:30; right:0; bottom:calc(100% + 7px); width:max-content; max-width:min(280px,70vw); padding:7px 9px; border:1px solid #dfe3d5; border-radius:5px; background:#fffefa; color:#3f4d3d; content:attr(data-tooltip); font:500 11px/1.4 "Manrope",sans-serif; text-align:left; white-space:pre-line; box-shadow:0 4px 14px #25351e24; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(3px); transition:opacity .12s ease,transform .12s ease,visibility .12s; }
+.house-info-tooltip:hover::after,.house-info-tooltip:focus-visible::after,.house-problem-tooltip:hover::after,.house-problem-tooltip:focus-visible::after { opacity:1; visibility:visible; transform:translateY(0); }

@@ -10,6 +10,7 @@
   const HOUSE_PROBLEMS = CONFIG.houseProblems;
   const EMPTY_COUNTS = { accepted: 0, completed: 0, cancelled: 0, hired: 0, fired: 0 };
   const HOUSE_CARDS = CONFIG.houses;
+  const DEVELOPERS = Array.isArray(CONFIG.developers) ? CONFIG.developers : [];
   const HOUSE_CLASSES = CONFIG.houseClasses || {};
   const HOUSE_EQUIPMENT = CONFIG.houseEquipment || {};
   function houseClassId(house) { return house?.houseClass || HOUSE_CARDS.find(item => item.name === house?.name)?.houseClass || "business"; }
@@ -34,11 +35,12 @@
     const equipment = Array.isArray(source.equipment) ? [...source.equipment] : [...(spec.equipment || [])];
     const computedMaintenance = calculateHouseMaintenance(area, equipment);
     const baseMaintenance = recalculateMaintenance || !Number.isFinite(source.baseMaintenance) ? computedMaintenance : source.baseMaintenance;
-    return { ...source, houseClass, area, age, equipment, baseMaintenance };
+    const developerId = source.developerId || (DEVELOPERS.length ? DEVELOPERS[randomInteger(0, DEVELOPERS.length - 1)]?.id : null);
+    return { ...source, houseClass, area, age, equipment, baseMaintenance, developerId };
   }
   const STARTING_HOUSE = materializeHouse(HOUSE_CARDS.find(house => house.name === CONFIG.economy.startingHouseName) || HOUSE_CARDS[0]);
   const INITIAL_HOUSE_DECK = shuffle(HOUSE_CARDS.filter(house => house.name !== STARTING_HOUSE.name).map(house => materializeHouse(house)));
-  const INITIAL_STATE = { turn: 1, year: 1, managedSinceYear: 1, seasonIndex: 0, seasonTurnIndex: 0, seasonDuration: 1, startingSeasonIndex: 0, badGameMode: false, complaintModifierPercent: 100, founderAccount: 0, directorSalaryPercent: 0, founderLoans: [], badGameResult: "", withheldWages: 0, legalCases: [], capital: CONFIG.economy.startingCapital, reputation: Math.max(-50, Math.min(50, CONFIG.economy.startingReputation)), houses: 1, area: STARTING_HOUSE.area, primaryArea: STARTING_HOUSE.area, additionalHomes: [], homeImprovements: {}, houseContractors: {}, sealedGarbageChutes: {}, newHouseOssUsedTurn: null, houseName: STARTING_HOUSE.name, houseClass: STARTING_HOUSE.houseClass, houseEquipment: STARTING_HOUSE.equipment, houseAddress: STARTING_HOUSE.address || "", houseAge: STARTING_HOUSE.age, houseRepairWarranties: {}, tariffPerSquareMeter: CONFIG.economy.tariffPerSquareMeter, companyName: CONFIG.economy.startingCompanyName, baseMaintenance: STARTING_HOUSE.baseMaintenance, houseDebt: 0, materialStock: 0, engineerMaterialsUsed: [], collectionStats: { billed: 0, collected: 0, periods: 0 }, houseCollectionHistory: {}, houseDeck: INITIAL_HOUSE_DECK, phase: "preparation", gameSetupVersion: 2, employeeSalaryRulesVersion: 2, ossRulesVersion: 1, houseUnsafeSinceYear: null, houseUnsafeSinceTurn: null, houseUnsafeCategory: null, houseUnsafeReasons: [], unsafeHousePenaltyYear: null, houseRemoved: false, tariffOssResolvedYear: null, tariffOssAttempts: 0, ossHistory: [], ossVoteTurn: null, ossVoteUsedCategories: [], lastOssAnimationId: null, hiresThisTurn: 0, pendingHireIds: [], pendingFireActions: {}, marketRerollUsedTurn: null, lawyerActionTaken: false, lawyerActionsUsed: [], liabilityTimerRulesVersion: 2, requests: [], cancelledRequests: [], houseRequestCounts: {}, penalties: [], compensations: [], employees: [], market: [], log: [], deck: [], yearStats: { capitalStart: CONFIG.economy.startingCapital, ...EMPTY_COUNTS }, totals: { ...EMPTY_COUNTS } };
+  const INITIAL_STATE = { turn: 1, year: 1, managedSinceYear: 1, managedSinceTurn: 1, seasonIndex: 0, seasonTurnIndex: 0, seasonDuration: 1, startingSeasonIndex: 0, badGameMode: false, complaintModifierPercent: 100, founderAccount: 0, directorSalaryPercent: 0, founderLoans: [], badGameResult: "", withheldWages: 0, legalCases: [], capital: CONFIG.economy.startingCapital, reputation: Math.max(-50, Math.min(50, CONFIG.economy.startingReputation)), houses: 1, area: STARTING_HOUSE.area, primaryArea: STARTING_HOUSE.area, additionalHomes: [], homeImprovements: {}, houseContractors: {}, sealedGarbageChutes: {}, newHouseOssUsedTurn: null, houseName: STARTING_HOUSE.name, houseClass: STARTING_HOUSE.houseClass, houseEquipment: STARTING_HOUSE.equipment, houseAddress: STARTING_HOUSE.address || "", houseAge: STARTING_HOUSE.age, houseDeveloperId: STARTING_HOUSE.developerId, developerStatus: Object.fromEntries(DEVELOPERS.map(developer => [developer.id, { condition: "operational", bankrupt: false, bankruptYear: null }])), developerBankruptcyCheckedYear: null, developerDemandUsedTurnByHome: {}, developerRepairCostLedger: [], developerWarrantyProblemHistory: {}, houseRepairWarranties: {}, tariffPerSquareMeter: CONFIG.economy.tariffPerSquareMeter, companyName: CONFIG.economy.startingCompanyName, baseMaintenance: STARTING_HOUSE.baseMaintenance, houseDebt: 0, materialStock: 0, engineerMaterialsUsed: [], collectionStats: { billed: 0, collected: 0, periods: 0 }, houseCollectionHistory: {}, houseDeck: INITIAL_HOUSE_DECK, phase: "preparation", gameSetupVersion: 2, employeeSalaryRulesVersion: 2, ossRulesVersion: 1, houseUnsafeSinceYear: null, houseUnsafeSinceTurn: null, houseUnsafeCategory: null, houseUnsafeReasons: [], unsafeHousePenaltyYear: null, houseRemoved: false, tariffOssResolvedYear: null, tariffOssAttempts: 0, ossHistory: [], ossVoteTurn: null, ossVoteUsedCategories: [], lastOssAnimationId: null, hiresThisTurn: 0, pendingHireIds: [], pendingFireActions: {}, marketRerollUsedTurn: null, lawyerActionTaken: false, lawyerActionsUsed: [], liabilityTimerRulesVersion: 2, requests: [], cancelledRequests: [], houseRequestCounts: {}, penalties: [], compensations: [], employees: [], market: [], log: [], deck: [], yearStats: { capitalStart: CONFIG.economy.startingCapital, ...EMPTY_COUNTS }, totals: { ...EMPTY_COUNTS } };
   const TARIFF = CONFIG.economy.tariffPerSquareMeter;
   const DEFAULT_COMPANY_NAMES = CONFIG.companyNameDefaults;
   const BANKRUPTCY_THRESHOLD = CONFIG.economy.bankruptcyThreshold;
@@ -72,6 +74,7 @@
   let state = loadState();
   if (!state.houseRemoved) { const previousUnsafeYear = state.houseUnsafeSinceYear; updateHouseSafetyStatus(); if (previousUnsafeYear !== state.houseUnsafeSinceYear) saveState(); }
   let financialPeriodSelection = "latest";
+  let financialHouseSelection = "company";
   let graphMetricSelection = "capital";
   let showPaidPenalties = false;
   let showWrittenOffPenalties = false;
@@ -227,6 +230,21 @@
 
   function normalizeState(saved) {
     const normalized = { ...INITIAL_STATE, ...saved };
+    normalized.developerStatus = Object.fromEntries(DEVELOPERS.map(developer => { const savedStatus = saved.developerStatus?.[developer.id] || {}; const condition = ["operational", "financialProblems", "bankrupting", "liquidated"].includes(savedStatus.condition) ? savedStatus.condition : savedStatus.bankrupt ? "liquidated" : "operational"; return [developer.id, { condition, bankrupt: condition === "liquidated", bankruptYear: Number.isInteger(savedStatus.bankruptYear) ? savedStatus.bankruptYear : null }]; }));
+    normalized.developerBankruptcyCheckedYear = Number.isInteger(saved.developerBankruptcyCheckedYear) ? saved.developerBankruptcyCheckedYear : null;
+    normalized.developerDemandUsedTurnByHome = saved.developerDemandUsedTurnByHome && typeof saved.developerDemandUsedTurnByHome === "object" ? saved.developerDemandUsedTurnByHome : {};
+    normalized.developerRepairCostLedger = Array.isArray(saved.developerRepairCostLedger) ? saved.developerRepairCostLedger.map(entry => ({
+      ...entry,
+      contractorValue: Number.isFinite(entry.contractorValue) ? entry.contractorValue : Math.max(0, Number(entry.workValue) || 0),
+      salaryValue: Number.isFinite(entry.salaryValue) ? entry.salaryValue : 0,
+      contractorQuoteValue: Number.isFinite(entry.contractorQuoteValue) ? entry.contractorQuoteValue : Math.max(0, Number(entry.workValue) || 0),
+      developerWarrantyEligible: entry.developerWarrantyEligible !== false
+    })) : [];
+    normalized.developerWarrantyProblemHistory = Object.fromEntries(Object.entries(saved.developerWarrantyProblemHistory || {}).map(([homeName, history]) => [homeName, {
+      detectedIds: Array.isArray(history) ? history : Array.isArray(history?.detectedIds) ? history.detectedIds : [],
+      playerResolvedIds: Array.isArray(history?.playerResolvedIds) ? history.playerResolvedIds : [],
+      developerResolvedIds: Array.isArray(history?.developerResolvedIds) ? history.developerResolvedIds : []
+    }]));
     const migrateHouseModel = saved.houseModelVersion !== 1;
     normalized.houseModelVersion = 1;
     const migrateLiabilityTimers = saved.liabilityTimerRulesVersion !== 2;
@@ -246,7 +264,7 @@
     normalized.engineerMaterialsUsed = Array.isArray(saved.engineerMaterialsUsed) ? saved.engineerMaterialsUsed : [];
     normalized.houseCollectionHistory = saved.houseCollectionHistory && typeof saved.houseCollectionHistory === "object" ? saved.houseCollectionHistory : {};
     Object.entries(normalized.houseCollectionHistory).forEach(([name, records]) => { normalized.houseCollectionHistory[name] = (Array.isArray(records) ? records : []).filter(record => record && Number.isInteger(record.year) && Number.isInteger(record.seasonIndex) && Number.isInteger(record.seasonTurnIndex) && Number.isFinite(record.naturalRate)).map(record => ({ ...record, naturalRate: Math.max(CONFIG.economy.collectionMinPercent, Math.min(CONFIG.economy.collectionMaxPercent, record.naturalRate)), rate: Number.isFinite(record.rate) ? Math.max(CONFIG.economy.collectionMinPercent, Math.min(CONFIG.economy.collectionMaxPercent, record.rate)) : record.naturalRate })); });
-    normalized.additionalHomes = Array.isArray(saved.additionalHomes) ? saved.additionalHomes.filter(house => house && typeof house.name === "string" && Number.isFinite(house.area)).map(house => materializeHouse({ ...house, managedSinceYear: Number.isInteger(house.managedSinceYear) ? house.managedSinceYear : normalized.year, address: house.address || "Адрес не указан", tariffPerSquareMeter: Number.isFinite(house.tariffPerSquareMeter) ? house.tariffPerSquareMeter : (Number.isFinite(saved.tariffPerSquareMeter) ? saved.tariffPerSquareMeter : CONFIG.economy.tariffPerSquareMeter), debtRecoverable: Number.isFinite(house.debtRecoverable) ? house.debtRecoverable : 0, debtIrrecoverable: Number.isFinite(house.debtIrrecoverable) ? house.debtIrrecoverable : 0, collectionStats: { billed: 0, collected: 0, periods: 0, ...(house.collectionStats || {}) }, lastCollectionRate: Number.isFinite(house.lastCollectionRate) ? house.lastCollectionRate : null, tariffOssResolvedYear: Number.isInteger(house.tariffOssResolvedYear) ? house.tariffOssResolvedYear : null, repairWarranties: house.repairWarranties || {}, warrantyUntilTurn: Number.isInteger(house.warrantyUntilTurn) ? house.warrantyUntilTurn : null }, { recalculateMaintenance: migrateHouseModel, clampToClass: migrateHouseModel })) : [];
+    normalized.additionalHomes = Array.isArray(saved.additionalHomes) ? saved.additionalHomes.filter(house => house && typeof house.name === "string" && Number.isFinite(house.area)).map(house => materializeHouse({ ...house, managedSinceYear: Number.isInteger(house.managedSinceYear) ? house.managedSinceYear : normalized.year, managedSinceTurn: Number.isInteger(house.managedSinceTurn) ? house.managedSinceTurn : null, address: house.address || "Адрес не указан", tariffPerSquareMeter: Number.isFinite(house.tariffPerSquareMeter) ? house.tariffPerSquareMeter : (Number.isFinite(saved.tariffPerSquareMeter) ? saved.tariffPerSquareMeter : CONFIG.economy.tariffPerSquareMeter), debtRecoverable: Number.isFinite(house.debtRecoverable) ? house.debtRecoverable : 0, debtIrrecoverable: Number.isFinite(house.debtIrrecoverable) ? house.debtIrrecoverable : 0, collectionStats: { billed: 0, collected: 0, periods: 0, ...(house.collectionStats || {}) }, lastCollectionRate: Number.isFinite(house.lastCollectionRate) ? house.lastCollectionRate : null, tariffOssResolvedYear: Number.isInteger(house.tariffOssResolvedYear) ? house.tariffOssResolvedYear : null, repairWarranties: house.repairWarranties || {}, warrantyUntilTurn: Number.isInteger(house.warrantyUntilTurn) ? house.warrantyUntilTurn : null }, { recalculateMaintenance: migrateHouseModel, clampToClass: migrateHouseModel })) : [];
     normalized.primaryArea = Number.isFinite(saved.primaryArea) && saved.primaryArea > 0 ? saved.primaryArea : Number.isFinite(saved.area) && saved.area > 0 ? saved.area : INITIAL_STATE.primaryArea;
     normalized.houses = (saved.houseRemoved ? 0 : 1) + normalized.additionalHomes.length;
     normalized.area = (saved.houseRemoved ? 0 : normalized.primaryArea) + normalized.additionalHomes.reduce((sum, house) => sum + house.area, 0);
@@ -254,6 +272,7 @@
     normalized.reputation = Math.max(-50, Math.min(50, Number.isFinite(saved.reputation) ? saved.reputation : INITIAL_STATE.reputation));
     normalized.year = Number.isInteger(saved.year) ? saved.year : Math.floor((normalized.turn - 1) / SEASONS.length) + 1;
     normalized.managedSinceYear = Number.isInteger(saved.managedSinceYear) ? saved.managedSinceYear : 1;
+    normalized.managedSinceTurn = Number.isInteger(saved.managedSinceTurn) ? saved.managedSinceTurn : null;
     normalized.tariffOssResolvedYear = Number.isInteger(saved.tariffOssResolvedYear) ? saved.tariffOssResolvedYear : null;
     if (migrateTariffOssReportMarker && normalized.phase === "annualReport" && !(Number(saved.tariffOssAttempts) > 0)) {
       normalized.tariffOssResolvedYear = null;
@@ -274,6 +293,10 @@
     normalized.badGameResult = typeof saved.badGameResult === "string" ? saved.badGameResult : "";
     normalized.withheldWages = Number.isFinite(saved.withheldWages) ? saved.withheldWages : 0;
     normalized.legalCases = Array.isArray(saved.legalCases) ? saved.legalCases : [];
+    normalized.legalCases.forEach(caseFile => (caseFile.costLedgerKeys || []).forEach(key => {
+      const entry = normalized.developerRepairCostLedger.find(item => item.key === key);
+      if (entry && !entry.claimCaseId) entry.claimCaseId = caseFile.id;
+    }));
     normalized.yearStats = { capitalStart: normalized.capital, ...EMPTY_COUNTS, ...(saved.yearStats || {}) };
     normalized.totals = { ...EMPTY_COUNTS, ...(saved.totals || {}) };
     normalized.baseMaintenance = Number.isFinite(normalized.baseMaintenance) ? normalized.baseMaintenance : CONFIG.economy.baseMaintenancePerHouse;
@@ -288,10 +311,11 @@
     normalized.primaryCollectionStats = { ...normalized.collectionStats, ...(saved.primaryCollectionStats || {}) };
     normalized.primaryLastCollectionRate = Number.isFinite(saved.primaryLastCollectionRate) ? saved.primaryLastCollectionRate : (Number.isFinite(saved.lastCollectionRate) ? saved.lastCollectionRate : null);
     Object.keys(INITIAL_STATE.collectionStats).forEach(key => { if (!Number.isFinite(normalized.collectionStats[key])) normalized.collectionStats[key] = 0; });
-    normalized.seasonFinancials = { upkeep: 0, salaries: 0, paidIncome: 0, improvementIncome: 0, problemRepairs: 0, contractors: 0, materials: 0, ...(saved.seasonFinancials || {}) };
+    normalized.seasonFinancials = { upkeep: 0, salaries: 0, paidIncome: 0, improvementIncome: 0, problemRepairs: 0, contractors: 0, materials: 0, developerRecovered: 0, problemMaterials: 0, problemContractors: 0, problemLabor: 0, ...(saved.seasonFinancials || {}) };
+    normalized.seasonHouseFinancials = saved.seasonHouseFinancials && typeof saved.seasonHouseFinancials === "object" ? saved.seasonHouseFinancials : {};
     Object.keys(normalized.seasonFinancials).forEach(key => { if (!Number.isFinite(normalized.seasonFinancials[key])) normalized.seasonFinancials[key] = 0; });
     const savedSeasonFinancials = saved.lastSeasonFinancials || {};
-    normalized.lastSeasonFinancials = { collection: 0, paidIncome: Number.isFinite(savedSeasonFinancials.paidIncome) ? savedSeasonFinancials.paidIncome : (Number.isFinite(savedSeasonFinancials.paidRequests) ? savedSeasonFinancials.paidRequests : 0), improvementIncome: 0, upkeep: 0, salaries: 0, fines: 0, compensation: 0, problemRepairs: 0, contractors: 0, materials: 0, averageTariff: 0, ...savedSeasonFinancials };
+    normalized.lastSeasonFinancials = { collection: 0, paidIncome: Number.isFinite(savedSeasonFinancials.paidIncome) ? savedSeasonFinancials.paidIncome : (Number.isFinite(savedSeasonFinancials.paidRequests) ? savedSeasonFinancials.paidRequests : 0), improvementIncome: 0, upkeep: 0, salaries: 0, fines: 0, compensation: 0, problemRepairs: 0, contractors: 0, materials: 0, developerRecovered: 0, problemMaterials: 0, problemContractors: 0, problemLabor: 0, averageTariff: 0, ...savedSeasonFinancials };
     if (!Number.isFinite(normalized.lastSeasonFinancials.paidIncome)) normalized.lastSeasonFinancials.paidIncome = Number.isFinite(savedSeasonFinancials.paidRequests) ? savedSeasonFinancials.paidRequests : 0;
     Object.keys(normalized.lastSeasonFinancials).forEach(key => { if (!Number.isFinite(normalized.lastSeasonFinancials[key])) normalized.lastSeasonFinancials[key] = 0; });
     if (saved.lastSeasonFinancials && !Number.isFinite(saved.lastSeasonFinancials.paidIncome) && Number.isFinite(saved.lastSeasonFinancials.paidRequests)) normalized.lastSeasonFinancials.paidIncome = saved.lastSeasonFinancials.paidRequests;
@@ -304,8 +328,9 @@
     normalized.lawyerActionsUsed = Array.isArray(saved.lawyerActionsUsed) ? saved.lawyerActionsUsed : [];
     normalized.houseName = normalized.houseName || "Первый дом";
     normalized.houseAge = Number.isFinite(saved.houseAge) ? Math.max(0, saved.houseAge) : Math.max(0, Number(HOUSE_CARDS.find(house => house.name === normalized.houseName)?.age) || 0);
-    const primaryHouse = materializeHouse({ name: normalized.houseName, address: normalized.houseAddress, area: normalized.primaryArea, age: normalized.houseAge, houseClass: saved.houseClass || HOUSE_CARDS.find(house => house.name === normalized.houseName)?.houseClass, equipment: saved.houseEquipment, baseMaintenance: normalized.baseMaintenance }, { recalculateMaintenance: migrateHouseModel, clampToClass: migrateHouseModel });
+    const primaryHouse = materializeHouse({ name: normalized.houseName, address: normalized.houseAddress, area: normalized.primaryArea, age: normalized.houseAge, developerId: saved.houseDeveloperId || HOUSE_CARDS.find(house => house.name === normalized.houseName)?.developerId, houseClass: saved.houseClass || HOUSE_CARDS.find(house => house.name === normalized.houseName)?.houseClass, equipment: saved.houseEquipment, baseMaintenance: normalized.baseMaintenance }, { recalculateMaintenance: migrateHouseModel, clampToClass: migrateHouseModel });
     normalized.houseClass = primaryHouse.houseClass;
+    normalized.houseDeveloperId = primaryHouse.developerId;
     normalized.houseEquipment = primaryHouse.equipment;
     normalized.primaryArea = primaryHouse.area;
     normalized.area = (normalized.houseRemoved ? 0 : normalized.primaryArea) + normalized.additionalHomes.reduce((sum, house) => sum + house.area, 0);
@@ -316,7 +341,7 @@
     normalized.warrantyCourtCases = Array.isArray(saved.warrantyCourtCases) ? saved.warrantyCourtCases : [];
     if (normalized.phase === "preparation" && !HOUSE_CARDS.some(house => house.name === normalized.houseName)) {
       const startingHouse = materializeHouse(HOUSE_CARDS.find(house => house.name === CONFIG.economy.startingHouseName) || HOUSE_CARDS[0]);
-      normalized.houseName = startingHouse.name; normalized.houseAddress = startingHouse.address; normalized.houseClass = startingHouse.houseClass; normalized.houseEquipment = startingHouse.equipment; normalized.primaryArea = startingHouse.area; normalized.houseAge = startingHouse.age; normalized.baseMaintenance = startingHouse.baseMaintenance; normalized.area = startingHouse.area + normalized.additionalHomes.reduce((sum, house) => sum + house.area, 0);
+      normalized.houseName = startingHouse.name; normalized.houseDeveloperId = startingHouse.developerId; normalized.houseAddress = startingHouse.address; normalized.houseClass = startingHouse.houseClass; normalized.houseEquipment = startingHouse.equipment; normalized.primaryArea = startingHouse.area; normalized.houseAge = startingHouse.age; normalized.baseMaintenance = startingHouse.baseMaintenance; normalized.area = startingHouse.area + normalized.additionalHomes.reduce((sum, house) => sum + house.area, 0);
     }
     normalized.companyName = typeof saved.companyName === "string" ? saved.companyName : "";
     normalized.houseProblems = Array.isArray(saved.houseProblems) ? saved.houseProblems.map(problem => ({ ...problem, category: problem?.category === "Пожаротушение" ? "Противопожарные системы" : problem?.category })).filter(problem => problem && Number.isFinite(problem.wear) && problem.wear >= 0 && HOUSE_PROBLEMS.some(card => card.category === problem.category)).map((problem, index) => ({ ...problem, id: problem.id || `problem-saved-${index}`, materialPurchased: Boolean(problem.materialPurchased), repairProgress: problem.repairProgress && typeof problem.repairProgress === "object" ? problem.repairProgress : {} })) : [];
@@ -332,7 +357,22 @@
       const ownedNames = new Set([normalized.houseName, ...normalized.additionalHomes.map(home => home.name)]);
       normalized.houseDeck = shuffle(HOUSE_CARDS.filter(house => !ownedNames.has(house.name)).map(house => materializeHouse(house)));
     }
-    normalized.houseProblems = normalized.houseProblems.map(problem => ({ ...problem, houseName: problem.houseName || normalized.houseName, houseAddress: problem.houseAddress || normalized.houseAddress }));
+    normalized.houseProblems = normalized.houseProblems.map(problem => {
+      const home = problem.houseName === normalized.houseName ? { primary: true, age: normalized.houseAge, warrantyUntilTurn: normalized.houseWarrantyUntilTurn, developerId: normalized.houseDeveloperId } : normalized.additionalHomes.find(item => item.name === problem.houseName);
+      const legacyWarranty = Boolean(problem.warrantyEligible && home && (home.age < (CONFIG.rules.warrantyAgeYears ?? 3) || (home.warrantyUntilTurn || -1) >= normalized.turn));
+      return { ...problem, houseName: problem.houseName || normalized.houseName, houseAddress: problem.houseAddress || normalized.houseAddress, developerWarrantyEligible: Boolean(problem.developerWarrantyEligible ?? legacyWarranty) };
+    });
+    const warrantyHistoryFor = homeName => normalized.developerWarrantyProblemHistory[homeName] ||= { detectedIds: [], playerResolvedIds: [], developerResolvedIds: [] };
+    normalized.houseProblems.forEach(problem => {
+      if (problem.developerWarrantyEligible) warrantyHistoryFor(problem.houseName || normalized.houseName).detectedIds.push(problem.id);
+    });
+    normalized.developerRepairCostLedger.forEach(entry => (entry.problemIds || []).forEach(id => warrantyHistoryFor(entry.houseName).detectedIds.push(id)));
+    normalized.legalCases.filter(caseFile => caseFile.caseType === "developerWarranty").forEach(caseFile => (caseFile.problemIds || []).forEach(id => warrantyHistoryFor(caseFile.houseName).detectedIds.push(id)));
+    Object.values(normalized.developerWarrantyProblemHistory).forEach(history => {
+      history.detectedIds = [...new Set(history.detectedIds)];
+      history.playerResolvedIds = [...new Set(history.playerResolvedIds)];
+      history.developerResolvedIds = [...new Set(history.developerResolvedIds)];
+    });
     normalized.additionalHomes.forEach(home => { home.collectionStats = { billed: 0, collected: 0, periods: 0, ...(home.collectionStats || {}) }; Object.keys(home.collectionStats).forEach(key => { if (!Number.isFinite(home.collectionStats[key])) home.collectionStats[key] = 0; }); });
     normalized.primaryCollectionStats = { billed: 0, collected: 0, periods: 0, ...(normalized.primaryCollectionStats || {}) };
     Object.keys(normalized.primaryCollectionStats).forEach(key => { if (!Number.isFinite(normalized.primaryCollectionStats[key])) normalized.primaryCollectionStats[key] = 0; });
@@ -527,6 +567,12 @@
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
   function requestTypeLabel(type) { return ({ ordinary: "Обычная", emergency: "Аварийная", emergencyDamage: "Аварийная · ущерб", paid: "Платная" })[type] || "Обычная"; }
   function requestAttributeLabel(type) { return ({ ordinary: "Обычная", emergency: "Аварийная · без ущерба", emergencyDamage: "Аварийная · с ущербом", paid: "Платная" })[type] || "Обычная"; }
+  function requestSubjectLabel(card) {
+    if (card?.homeImprovementId) return `Улучшение: ${homeImprovementDefinition(card.homeImprovementId)?.name || "не указано"}`;
+    if (card?.requiredImprovementId) return `Улучшение: ${homeImprovementDefinition(card.requiredImprovementId)?.name || "не указано"}`;
+    if (card?.devOssActionId) return `Вопрос ОСС: ${specialOssActionDefinition(card.devOssActionId)?.name || "не указано"}`;
+    return card?.category || "Заявка";
+  }
   function isEmergency(card) { return card.type === "emergency" || card.type === "emergencyDamage"; }
   function requestMoneyCost(card) {
     return requestContractorWorkCost(card) + requestMaterialPurchaseCost(card);
@@ -574,7 +620,7 @@
 
   function effectiveBaseMaintenanceTotal() { const gross = managedHomes().reduce((sum, home) => sum + homeBaseMaintenance(home), 0); return gross * (1 - maintenanceDiscountPercent() / 100); }
   function managedHomes() {
-    const primary = { name: state.houseName, managedSinceYear: state.managedSinceYear, address: state.houseAddress, area: state.primaryArea || state.area, age: state.houseAge, houseClass: state.houseClass, equipment: state.houseEquipment, baseMaintenance: state.baseMaintenance, primary: true, tariffPerSquareMeter: state.tariffPerSquareMeter, tariffOssResolvedYear: state.tariffOssResolvedYear, debtRecoverable: state.primaryDebtRecoverable || 0, debtIrrecoverable: state.primaryDebtIrrecoverable || 0, collectionStats: state.primaryCollectionStats || { billed: 0, collected: 0, periods: 0 }, lastCollectionRate: state.primaryLastCollectionRate, repairWarranties: state.houseRepairWarranties || {}, warrantyUntilTurn: state.houseWarrantyUntilTurn };
+    const primary = { name: state.houseName, developerId: state.houseDeveloperId, managedSinceYear: state.managedSinceYear, managedSinceTurn: state.managedSinceTurn, address: state.houseAddress, area: state.primaryArea || state.area, age: state.houseAge, houseClass: state.houseClass, equipment: state.houseEquipment, baseMaintenance: state.baseMaintenance, primary: true, tariffPerSquareMeter: state.tariffPerSquareMeter, tariffOssResolvedYear: state.tariffOssResolvedYear, debtRecoverable: state.primaryDebtRecoverable || 0, debtIrrecoverable: state.primaryDebtIrrecoverable || 0, collectionStats: state.primaryCollectionStats || { billed: 0, collected: 0, periods: 0 }, lastCollectionRate: state.primaryLastCollectionRate, repairWarranties: state.houseRepairWarranties || {}, warrantyUntilTurn: state.houseWarrantyUntilTurn };
     return (state.houseRemoved ? [] : [primary]).concat(state.additionalHomes || []);
   }
   function availableRealEstateHomes() {
@@ -582,10 +628,11 @@
     return (state.houseDeck || []).filter(house => !ownedNames.has(house.name));
   }
   function addHomeToPortfolio(home) {
+    if (!Number.isInteger(home.managedSinceTurn)) home.managedSinceTurn = state.turn;
     if (managedHomes().length) {
       state.additionalHomes.push(home);
     } else {
-      state.houseName = home.name; state.managedSinceYear = home.managedSinceYear || state.year; state.houseAddress = home.address;
+      state.houseName = home.name; state.houseDeveloperId = home.developerId; state.managedSinceYear = home.managedSinceYear || state.year; state.houseAddress = home.address;
       state.primaryArea = home.area; state.houseAge = Number(home.age) || 0; state.houseClass = home.houseClass; state.houseEquipment = houseEquipmentIds(home); state.baseMaintenance = calculateHouseMaintenance(home.area, state.houseEquipment);
       state.tariffPerSquareMeter = home.tariffPerSquareMeter; state.tariffOssResolvedYear = home.tariffOssResolvedYear ?? null;
       state.primaryDebtRecoverable = home.debtRecoverable || 0; state.primaryDebtIrrecoverable = home.debtIrrecoverable || 0;
@@ -606,13 +653,125 @@
   function setHomeField(home, field, value) {
     if (!home) return;
     if (home.primary) {
-      const fields = { tariffPerSquareMeter: "tariffPerSquareMeter", tariffOssResolvedYear: "tariffOssResolvedYear", debtRecoverable: "primaryDebtRecoverable", debtIrrecoverable: "primaryDebtIrrecoverable", collectionStats: "primaryCollectionStats", lastCollectionRate: "primaryLastCollectionRate", baseMaintenance: "baseMaintenance", houseClass: "houseClass", equipment: "houseEquipment", repairWarranties: "houseRepairWarranties", warrantyUntilTurn: "houseWarrantyUntilTurn" };
+      const fields = { tariffPerSquareMeter: "tariffPerSquareMeter", tariffOssResolvedYear: "tariffOssResolvedYear", debtRecoverable: "primaryDebtRecoverable", debtIrrecoverable: "primaryDebtIrrecoverable", collectionStats: "primaryCollectionStats", lastCollectionRate: "primaryLastCollectionRate", baseMaintenance: "baseMaintenance", houseClass: "houseClass", equipment: "houseEquipment", developerId: "houseDeveloperId", repairWarranties: "houseRepairWarranties", warrantyUntilTurn: "houseWarrantyUntilTurn" };
       state[fields[field] || field] = value;
       home[field] = value;
     } else home[field] = value;
   }
   function homeImprovementIds(home) { return Array.isArray(state.homeImprovements?.[home?.name]) ? state.homeImprovements[home.name] : []; }
   function homeImprovementDefinition(id) { return (CONFIG.oss?.homeImprovements || []).find(item => item.id === id) || null; }
+  function developerDefinition(id) { return DEVELOPERS.find(developer => developer.id === id) || null; }
+  function developerCondition(developerId) { const status = state.developerStatus?.[developerId]; return ["operational", "financialProblems", "bankrupting", "liquidated"].includes(status?.condition) ? status.condition : status?.bankrupt ? "liquidated" : "operational"; }
+  function developerConditionLabel(condition) { return ({ operational: "Функционирует", financialProblems: "Финансовые проблемы", bankrupting: "Банкротится", liquidated: "Ликвидирован" })[condition] || "Функционирует"; }
+  function developerBankrupt(home) { return developerCondition(home?.developerId) === "liquidated"; }
+  function developerOperational(home) { return Boolean(developerDefinition(home?.developerId)) && !developerBankrupt(home); }
+  function developerGuaranteeCoversProblem(home, problem) {
+    if (!developerOperational(home)) return false;
+    return (Number(home?.age) || 0) < (CONFIG.rules.developerWarrantyAgeYears ?? 5);
+  }
+  function developerWarrantyProblems(home) {
+    if (!home || !developerOperational(home)) return [];
+    return state.houseProblems.filter(problem => (problem.houseName || state.houseName) === home.name && developerGuaranteeCoversProblem(home, problem));
+  }
+  function developerWarrantyCostEntries(home, unclaimedOnly = false) {
+    if (!home || !developerGuaranteeCoversProblem(home, null)) return [];
+    return (state.developerRepairCostLedger || []).filter(entry => entry.houseName === home.name && entry.developerWarrantyEligible !== false && (!unclaimedOnly || !entry.claimCaseId));
+  }
+  function developerWarrantyRecoveryBasis(entries, badGameMode = state.badGameMode) {
+    return entries.reduce((sum, entry) => {
+      const materials = Number(entry.materialValue) || 0;
+      const hasNewCostFields = ["contractorValue", "salaryValue", "contractorQuoteValue"].some(key => Number.isFinite(entry[key]));
+      if (badGameMode) return sum + materials + (Number.isFinite(entry.contractorQuoteValue) ? entry.contractorQuoteValue : Number(entry.workValue) || 0);
+      return sum + materials + (hasNewCostFields
+        ? (Number(entry.contractorValue) || 0) + (Number(entry.salaryValue) || 0)
+        : (Number(entry.workValue) || 0));
+    }, 0);
+  }
+  function rememberDeveloperWarrantyProblems(homeName, problems) {
+    state.developerWarrantyProblemHistory ||= {};
+    const record = state.developerWarrantyProblemHistory[homeName] ||= { detectedIds: [], playerResolvedIds: [], developerResolvedIds: [] };
+    for (const problem of problems || []) {
+      if (!problem?.id) continue;
+      if (!record.detectedIds.includes(problem.id)) record.detectedIds.push(problem.id);
+    }
+    return record;
+  }
+  function markDeveloperWarrantyProblemsPlayerResolved(homeName, problems) {
+    const record = rememberDeveloperWarrantyProblems(homeName, problems);
+    for (const problem of problems || []) if (problem?.id && !record.playerResolvedIds.includes(problem.id)) record.playerResolvedIds.push(problem.id);
+  }
+  function markDeveloperWarrantyProblemsDeveloperResolved(homeName, problems) {
+    const record = rememberDeveloperWarrantyProblems(homeName, problems);
+    for (const problem of problems || []) if (problem?.id && !record.developerResolvedIds.includes(problem.id)) record.developerResolvedIds.push(problem.id);
+  }
+  function developerWarrantyHouseMetrics(homeName) {
+    const history = state.developerWarrantyProblemHistory?.[homeName] || {};
+    const entries = (state.developerRepairCostLedger || []).filter(entry => entry.houseName === homeName && entry.developerWarrantyEligible !== false);
+    const cases = state.legalCases.filter(caseFile => caseFile.caseType === "developerWarranty" && caseFile.houseName === homeName);
+    const activeProblems = developerWarrantyProblems(managedHomeByName(homeName));
+    const detectedIds = new Set([...(history.detectedIds || []), ...activeProblems.map(problem => problem.id), ...entries.flatMap(entry => entry.problemIds || []), ...cases.flatMap(caseFile => caseFile.problemIds || [])]);
+    const playerResolvedIds = new Set([...(history.playerResolvedIds || []), ...entries.flatMap(entry => entry.playerResolvedProblemIds || [])]);
+    const developerResolvedIds = new Set([...(history.developerResolvedIds || []), ...entries.flatMap(entry => entry.developerResolvedProblemIds || [])]);
+    const spent = entries.reduce((sum, entry) => {
+      const hasNewCostFields = ["contractorValue", "salaryValue"].some(key => Number.isFinite(entry[key]));
+      return sum + (Number(entry.materialValue) || 0) + (hasNewCostFields
+        ? (Number(entry.contractorValue) || 0) + (Number(entry.salaryValue) || 0)
+        : (Number(entry.workValue) || 0));
+    }, 0);
+    return { detected: detectedIds.size, playerResolved: [...playerResolvedIds].filter(id => detectedIds.has(id) && !developerResolvedIds.has(id)).length, spent };
+  }
+  function activeDeveloperWarrantyCase(homeName) { return state.legalCases.find(caseFile => caseFile.caseType === "developerWarranty" && caseFile.status === "trial" && caseFile.houseName === homeName) || null; }
+  function developerWarrantyFilingCandidates() {
+    return managedHomes().filter(home => {
+      const problems = developerWarrantyProblems(home);
+      const unclaimedCosts = developerWarrantyCostEntries(home, true);
+      return (problems.length > 0 || unclaimedCosts.some(entry => (Number(entry.materialValue) || 0) + (Number(entry.contractorValue) || 0) + (Number(entry.salaryValue) || 0) + (Number(entry.contractorQuoteValue) || 0) + (Number(entry.workValue) || 0) > 0))
+        && !activeDeveloperWarrantyCase(home.name);
+    });
+  }
+  function recordDeveloperRepairCost(project, stageIndex, { materialValue = 0, workValue = 0, contractorValue = 0, salaryValue = 0, contractorQuoteValue = 0 } = {}) {
+    const home = managedHomeByName(project?.houseName);
+    if (!home) return;
+    const problems = problemProjectCards(project).filter(problem => developerGuaranteeCoversProblem(home, problem));
+    if (!problems.length) return;
+    const key = `${home.name}:${project.id}:${stageIndex}`;
+    state.developerRepairCostLedger ||= [];
+    let entry = state.developerRepairCostLedger.find(item => item.key === key);
+    if (!entry) { entry = { key, houseName: home.name, problemIds: problems.map(problem => problem.id), materialValue: 0, workValue: 0, contractorValue: 0, salaryValue: 0, contractorQuoteValue: 0, developerWarrantyEligible: true, turn: state.turn }; state.developerRepairCostLedger.push(entry); }
+    entry.problemIds = [...new Set([...(entry.problemIds || []), ...problems.map(problem => problem.id)])];
+    entry.materialValue += Math.max(0, Number(materialValue) || 0);
+    entry.workValue += Math.max(0, Number(workValue) || 0);
+    entry.contractorValue = (Number(entry.contractorValue) || 0) + Math.max(0, Number(contractorValue) || 0);
+    entry.salaryValue = (Number(entry.salaryValue) || 0) + Math.max(0, Number(salaryValue) || 0);
+    entry.contractorQuoteValue = (Number(entry.contractorQuoteValue) || 0) + Math.max(0, Number(contractorQuoteValue) || 0);
+    state.legalCases.filter(caseFile => caseFile.caseType === "developerWarranty" && caseFile.status === "trial" && caseFile.houseName === home.name).forEach(caseFile => {
+      if (caseFile.problemIds?.some(id => entry.problemIds.includes(id))) {
+        caseFile.costLedgerKeys ||= [];
+        if (!caseFile.costLedgerKeys.includes(key)) caseFile.costLedgerKeys.push(key);
+        entry.claimCaseId ||= caseFile.id;
+      }
+    });
+  }
+  function resolveProblemsByDeveloper(homeName, problemIds, reason = "досудебная претензия", logTarget = null) {
+    const ids = new Set(problemIds);
+    const affected = state.houseProblems.filter(problem => ids.has(problem.id));
+    const home = managedHomeByName(homeName);
+    markDeveloperWarrantyProblemsDeveloperResolved(homeName, affected.filter(problem => problem.developerWarrantyEligible || developerGuaranteeCoversProblem(home, problem)));
+    const completedStages = problemProjects().filter(project => problemProjectCards(project).some(problem => ids.has(problem.id))).reduce((sum, project) => sum + problemProjectRemainingStages(project).length, 0);
+    const resolvedRequests = state.requests.filter(card => !card.resolved && !card.cancelled && ids.has(card.problemId));
+    resolvedRequests.forEach(card => completeRequest(card, "warranty"));
+    const relatedRequests = [...state.requests, ...state.cancelledRequests].filter(card => ids.has(card.problemId));
+    const requestIds = new Set(relatedRequests.map(card => card.id));
+    state.compensations.filter(claim => (requestIds.has(claim.requestId) || ids.has(claim.problemId)) && !claim.paid && !claim.writtenOff).forEach(claim => { claim.paid = true; claim.paidBy = "developer"; claim.status = "paid"; claim.paidTurn = state.turn; });
+    state.penalties.filter(penalty => (requestIds.has(penalty.requestId) || ids.has(penalty.problemId)) && !penalty.paid && !penalty.writtenOff).forEach(penalty => { penalty.writtenOff = true; penalty.writtenOffBy = "developer"; });
+    state.houseProblems = state.houseProblems.filter(problem => !ids.has(problem.id));
+    changeReputation(completedStages);
+    updateHouseSafetyStatus();
+    const message = `Гарантия застройщика (${reason}): устранено проблем ${affected.length}, завершено этапов ${completedStages}, закрыто связанных заявок ${resolvedRequests.length}; связанные компенсации оплачены застройщиком, штрафы списаны.`;
+    if (Array.isArray(logTarget)) logTarget.push(message); else addLog(message);
+    if (!state.houseProblems.length && state.phase === "problems") state.phase = "drawing";
+    return { count: affected.length, completedStages, requests: resolvedRequests.length };
+  }
   function houseContractorMap(homeName) { state.houseContractors ||= {}; state.houseContractors[homeName] ||= {}; return state.houseContractors[homeName]; }
   function contractorCatalog(service) { return service?.kind === "improvement" ? DEV_CONTRACTORS?.improvements?.[service.id] : DEV_CONTRACTORS?.services?.[service?.id]; }
   function contractorVendor(service, vendorId) { return (contractorCatalog(service)?.vendors || []).find(vendor => vendor.id === vendorId) || null; }
@@ -832,6 +991,8 @@
     if (state.houseDebtRecoverable > 0) return true;
     if (state.penalties.some(penalty => !penalty.paid && !penalty.writtenOff && !penalty.lawyerCleared && !(penalty.contestedBy || []).length)) return true;
     if (state.compensations.some(claim => !claim.paid && !claim.writtenOff && claim.amount > 0 && claim.status === "court" && claim.courtStage === "trial" && (!(claim.contestedBy || []).length || claim.lastDelayTurn !== state.turn))) return true;
+    if (developerWarrantyFilingCandidates().length) return true;
+    if (state.legalCases.some(caseFile => caseFile.caseType === "developerWarranty" && caseFile.status === "trial" && lawyer && (!caseFile.winAttemptsByTurn?.[state.turn]?.includes(lawyer.id) || !caseFile.delayAttemptsByTurn?.[state.turn]?.includes(lawyer.id)))) return true;
     return state.legalCases.some(caseFile => caseFile.status === "trial" && (caseFile.lastWinAttemptTurn !== state.turn || caseFile.lastDelayTurn !== state.turn));
   }
   function lawyersDone() { const lawyers = activeLawyers(); return !lawyers.length || lawyers.every(employee => state.lawyerActionsUsed.includes(employee.id) || !lawyerHasAvailableTask(employee)); }
@@ -895,6 +1056,7 @@
       const cost = effectiveSalary(employee) * 3;
       if (!changeCapital(-cost, "лечение сотрудника")) { showToast(`Не удалось провести оплату лечения ${money(cost)} ₽.`); return; }
       state.seasonFinancials.salaries += cost;
+      allocateHouseFinancial("salaries", cost);
       employee.loyalty = 5; employee.mood = "satisfied"; employee.loyaltyQuietStreak = 0; employee.pendingDeparture = null;
       addLog(`Сотрудник ${employee.name} вылечен за ${money(cost)} ₽; лояльность установлена на +5.`);
       showToast(`${employee.name} остаётся после лечения; лояльность +5.`);
@@ -917,6 +1079,7 @@
       state.withheldWages = Math.max(0, state.withheldWages - withheld);
       employee.withholdPercent = 0;
       state.seasonFinancials.salaries += cost;
+      allocateHouseFinancial("salaries", cost);
       const stayed = checkChance(`согласие ${employee.name} остаться после предложения конкурента`, 0.5, "фиксированная вероятность 50%");
       if (stayed) {
         employee.loyalty = -2;
@@ -938,6 +1101,7 @@
       if (cost > 0 && !changeCapital(-cost, "удержанные зарплаты и премия для сохранения сотрудника")) return;
       employee.withheldAmount = 0; state.withheldWages = Math.max(0, state.withheldWages - withheld); employee.loyalty = departureReason === "outsideOffer" ? -2 : 5; employee.mood = moodOf(employee); employee.loyaltyQuietStreak = 0; employee.pendingDeparture = null;
       state.seasonFinancials.salaries += cost;
+      allocateHouseFinancial("salaries", cost);
       addLog(`${employee.name} согласился остаться после выплаты удержаний ${money(withheld)} ₽ и премии ${money(bonus)} ₽; шанс остаться ${Math.round(stayChance * 100)}%, лояльность установлена на ${employee.loyalty} (${MOOD_LABELS[moodOf(employee)]}).`);
       showToast(`${employee.name} остался в штате.`);
     } else {
@@ -992,14 +1156,51 @@
     };
     const periodLabelFor = (record, index) => `${SEASONS[record.seasonIndex]} · год ${record.year}${periodPart(record, index)}`;
     const numeric = (record, key) => Number.isFinite(record?.[key]) ? record[key] : 0;
-    const latestRecord = history[history.length - 1] || { year: state.year, seasonIndex: (state.seasonIndex + SEASONS.length - 1) % SEASONS.length, ...state.lastSeasonFinancials };
+    const currentHomesByName = new Map(managedHomes().map(home => [home.name, home]));
+    const houseIncomeKeys = new Set(["collection", "paidIncome", "improvementIncome", "developerRecovered"]);
+    const wasManagedInPeriod = (home, record) => {
+      if (Object.prototype.hasOwnProperty.call(record?.houses || {}, home.name)) return true;
+      const startYear = Number.isInteger(home.managedSinceYear) ? home.managedSinceYear : 1;
+      if (startYear < Number(record?.year)) return true;
+      if (startYear > Number(record?.year)) return false;
+      if (Number.isInteger(home.managedSinceTurn) && Number.isInteger(record?.turn)) return home.managedSinceTurn <= record.turn;
+      return Boolean(home.primary);
+    };
+    const financialHomesForRecord = record => {
+      const homes = new Map(Object.entries(record?.houses || {}).map(([name, data]) => [name, { name, area: Number(data?.area) || Number(currentHomesByName.get(name)?.area) || 0 }]));
+      managedHomes().forEach(home => { if (wasManagedInPeriod(home, record) && !homes.has(home.name)) homes.set(home.name, { name: home.name, area: Number(home.area) || 0 }); });
+      return homes;
+    };
+    const houseFinancialValue = (record, houseName, key) => {
+      const houseRecord = record?.houses?.[houseName] || {};
+      if (key === "salaries") {
+        const homes = financialHomesForRecord(record);
+        const totalArea = [...homes.values()].reduce((sum, home) => sum + Math.max(0, home.area), 0);
+        const houseArea = Math.max(0, Number(homes.get(houseName)?.area) || 0);
+        return totalArea > 0 ? numeric(record, "salaries") * houseArea / totalArea : 0;
+      }
+      if (!houseIncomeKeys.has(key)) return numeric(houseRecord, key);
+      const homes = financialHomesForRecord(record);
+      if (!homes.has(houseName) && currentHomesByName.has(houseName) && wasManagedInPeriod(currentHomesByName.get(houseName), record)) homes.set(houseName, { name: houseName, area: Number(currentHomesByName.get(houseName).area) || 0 });
+      const exactValues = new Map([...homes.keys()].map(name => [name, numeric(record?.houses?.[name], key)]));
+      if (key === "developerRecovered") {
+        (state.legalCases || []).filter(caseFile => caseFile.caseType === "developerWarranty" && caseFile.status === "won" && caseFile.resolvedYear === record?.year && caseFile.resolvedSeasonIndex === record?.seasonIndex && caseFile.resolvedSeasonTurnIndex === record?.seasonTurnIndex && Number(caseFile.reimbursementAmount) > 0).forEach(caseFile => {
+          if (!exactValues.get(caseFile.houseName)) exactValues.set(caseFile.houseName, (exactValues.get(caseFile.houseName) || 0) + Number(caseFile.reimbursementAmount));
+        });
+      }
+      const knownTotal = [...exactValues.values()].reduce((sum, value) => sum + value, 0);
+      const residual = numeric(record, key) - knownTotal;
+      const totalArea = [...homes.values()].reduce((sum, home) => sum + Math.max(0, home.area), 0);
+      const area = Math.max(0, Number(homes.get(houseName)?.area) || 0);
+      return (exactValues.get(houseName) || 0) + (totalArea > 0 ? residual * area / totalArea : 0);
+    };    const latestRecord = history[history.length - 1] || { year: state.year, seasonIndex: (state.seasonIndex + SEASONS.length - 1) % SEASONS.length, ...state.lastSeasonFinancials };
     let financials;
     let periodLabel;
     if (financialPeriodSelection === "all") {
       financials = history.reduce((total, record) => {
-        ["collection", "paidIncome", "improvementIncome", "upkeep", "salaries", "fines", "compensation", "problemRepairs", "contractors", "materials"].forEach(key => { total[key] += numeric(record, key); });
+        ["collection", "paidIncome", "improvementIncome", "upkeep", "salaries", "fines", "compensation", "problemRepairs", "contractors", "materials", "developerRecovered", "problemMaterials", "problemContractors", "problemLabor"].forEach(key => { total[key] += numeric(record, key); });
         return total;
-      }, { collection: 0, paidIncome: 0, improvementIncome: 0, upkeep: 0, salaries: 0, fines: 0, compensation: 0, problemRepairs: 0, contractors: 0, materials: 0 });
+      }, { collection: 0, paidIncome: 0, improvementIncome: 0, upkeep: 0, salaries: 0, fines: 0, compensation: 0, problemRepairs: 0, contractors: 0, materials: 0, developerRecovered: 0, problemMaterials: 0, problemContractors: 0, problemLabor: 0 });
       periodLabel = "Все завершённые периоды";
     } else if (financialPeriodSelection === "latest") {
       financials = history.length ? latestRecord : state.lastSeasonFinancials;
@@ -1010,11 +1211,25 @@
       financials = record;
       periodLabel = periodLabelFor(record, selectedIndex);
     }
-    const totalIncome = numeric(financials, "collection") + numeric(financials, "paidIncome") + numeric(financials, "improvementIncome");
+    const managedHouseNames = [...new Set([...managedHomes().map(home => home.name), ...history.flatMap(record => Object.keys(record.houses || {}))])];
+    const scopeOptions = `<option value="company">По компании</option>${managedHouseNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")}`;
+    if (financialHouseSelection !== "company") {
+      let scopedRecords = history;
+      if (financialPeriodSelection === "latest") scopedRecords = history.length ? [latestRecord] : [];
+      else if (financialPeriodSelection !== "all") { const match = history.findIndex((record, index) => periodKey(record, index) === financialPeriodSelection); scopedRecords = match >= 0 ? [history[match]] : []; }
+      const houseTotals = Object.fromEntries(HOUSE_FINANCIAL_KEYS.map(key => [key, 0]));
+      scopedRecords.forEach(record => {
+        HOUSE_FINANCIAL_KEYS.forEach(key => { houseTotals[key] += houseFinancialValue(record, financialHouseSelection, key); });
+      });
+      if (financialPeriodSelection === "all" && scopedRecords.length) { houseTotals.averageTariff /= scopedRecords.length; houseTotals.collectionRate /= scopedRecords.length; }
+      financials = houseTotals;
+    }
+    const totalIncome = numeric(financials, "collection") + numeric(financials, "paidIncome") + numeric(financials, "improvementIncome") + numeric(financials, "developerRecovered");
     const totalExpenses = ["upkeep", "salaries", "fines", "compensation", "problemRepairs", "contractors", "materials"].reduce((sum, key) => sum + numeric(financials, key), 0);
     const net = totalIncome - totalExpenses;
-    const max = Math.max(totalIncome, totalExpenses, 1);
-    const tariffHistory = history.filter(record => Number.isFinite(record.averageTariff) && record.averageTariff > 0);
+    const problemCostTotal = numeric(financials, "problemRepairs") + numeric(financials, "problemContractors") + numeric(financials, "problemMaterials") + numeric(financials, "problemLabor");
+    const max = Math.max(totalIncome, totalExpenses, problemCostTotal, 1);
+    const tariffHistory = history.map(record => financialHouseSelection === "company" ? record : record.houses?.[financialHouseSelection]).filter(record => Number.isFinite(record?.averageTariff) && record.averageTariff > 0);
     const averageTariff = financialPeriodSelection === "all"
       ? tariffHistory.length ? tariffHistory.reduce((sum, record) => sum + record.averageTariff, 0) / tariffHistory.length : averageManagedTariff()
       : Number.isFinite(financials.averageTariff) && financials.averageTariff > 0 ? financials.averageTariff : averageManagedTariff();
@@ -1022,18 +1237,22 @@
       { label: "Содержание", value: numeric(financials, "collection"), type: "income" },
       { label: "Платные заявки", value: numeric(financials, "paidIncome"), type: "income" },
       { label: "Доход от улучшений", value: numeric(financials, "improvementIncome"), type: "income" },
+      { label: "Взыскано с застройщика", value: numeric(financials, "developerRecovered"), type: "income" },
+      { label: "Затраты на решение проблем", value: problemCostTotal, type: "expense" },
       { label: "Базовое обслуживание", value: numeric(financials, "upkeep"), type: "expense" },
       { label: "Зарплаты", value: numeric(financials, "salaries"), type: "expense" },
       { label: "Штрафы", value: numeric(financials, "fines"), type: "expense" },
       { label: "Возмещение ущерба", value: numeric(financials, "compensation"), type: "expense" },
       { label: "Расходы на подрядчиков", value: numeric(financials, "contractors"), type: "expense" },
       { label: "Расходы на материалы", value: numeric(financials, "materials"), type: "expense" },
-      { label: "Прочие расходы", value: numeric(financials, "problemRepairs"), type: "expense" }
+      { label: "Пошлины и расходы судов", value: numeric(financials, "problemRepairs"), type: "expense" }
     ];
     const options = `<option value="all">Все завершённые периоды</option><option value="latest">Последний сезон</option>${history.map((record, index) => `<option value="${periodKey(record, index)}">${periodLabelFor(record, index)}</option>`).join("")}`;
-    const graphMetrics = { capital: { label: "Бюджет", key: "capital", format: value => `${money(value)} ₽` }, collection: { label: "Собираемость", key: "collectionRate", format: value => `${Math.round(value)}%` }, reputation: { label: "Репутация", key: "reputation", format: value => `${value > 0 ? "+" : ""}${value}` }, upkeep: { label: "Расходы на БО", key: "upkeep", format: value => `${money(value)} ₽` }, salaries: { label: "Расходы на зарплаты", key: "salaries", format: value => `${money(value)} ₽` }, compensation: { label: "Возмещение ущерба", key: "compensation", format: value => `${money(value)} ₽` }, averageTariff: { label: "Средний тариф содержания УО", key: "averageTariff", format: value => `${money(value)} ₽/м²` }, contractors: { label: "Расходы на подрядчиков", key: "contractors", format: value => `${money(value)} ₽` }, materials: { label: "Расходы на материалы", key: "materials", format: value => `${money(value)} ₽` }, improvementIncome: { label: "Доход от улучшений", key: "improvementIncome", format: value => `${money(value)} ₽` } };
-    const graphMetric = graphMetrics[graphMetricSelection] || graphMetrics.capital;
-    const graphData = history.map((record, index) => ({ label: `${SEASONS[record.seasonIndex]} · ${record.year}${periodPart(record, index)}`, value: numeric(record, graphMetric.key) }));
+    const graphMetrics = { developerRecovered: { label: "Взыскано с застройщика", key: "developerRecovered", format: value => `${money(value)} ₽` }, problemCosts: { label: "Затраты на решение проблем", key: "problemCosts", format: value => `${money(value)} ₽` }, capital: { label: "Бюджет", key: "capital", format: value => `${money(value)} ₽` }, collection: { label: "Собираемость", key: "collectionRate", format: value => `${Math.round(value)}%` }, reputation: { label: "Репутация", key: "reputation", format: value => `${value > 0 ? "+" : ""}${value}` }, upkeep: { label: "Расходы на БО", key: "upkeep", format: value => `${money(value)} ₽` }, salaries: { label: "Расходы на зарплаты", key: "salaries", format: value => `${money(value)} ₽` }, compensation: { label: "Возмещение ущерба", key: "compensation", format: value => `${money(value)} ₽` }, averageTariff: { label: "Средний тариф содержания УО", key: "averageTariff", format: value => `${money(value)} ₽/м²` }, contractors: { label: "Расходы на подрядчиков", key: "contractors", format: value => `${money(value)} ₽` }, materials: { label: "Расходы на материалы", key: "materials", format: value => `${money(value)} ₽` }, improvementIncome: { label: "Доход от улучшений", key: "improvementIncome", format: value => `${money(value)} ₽` } };
+    const availableGraphMetrics = financialHouseSelection === "company" ? graphMetrics : Object.fromEntries(Object.entries(graphMetrics).filter(([key]) => !["capital", "reputation"].includes(key)));
+    if (!availableGraphMetrics[graphMetricSelection]) graphMetricSelection = financialHouseSelection === "company" ? "capital" : "collection";
+    const graphMetric = availableGraphMetrics[graphMetricSelection] || graphMetrics.capital;
+    const graphData = history.map((record, index) => { const houseRecord = record.houses?.[financialHouseSelection] || {}; const value = graphMetric.key === "problemCosts" ? financialHouseSelection === "company" ? numeric(record, "problemRepairs") + numeric(record, "problemContractors") + numeric(record, "problemMaterials") + numeric(record, "problemLabor") : numeric(houseRecord, "problemRepairs") + numeric(houseRecord, "problemContractors") + numeric(houseRecord, "problemMaterials") + numeric(houseRecord, "problemLabor") : financialHouseSelection === "company" ? numeric(record, graphMetric.key) : houseFinancialValue(record, financialHouseSelection, graphMetric.key); return { label: `${SEASONS[record.seasonIndex]} · ${record.year}${periodPart(record, index)}`, value }; });
     let graphMarkup = '<div class="history-graph-empty">График появится после завершения первого сезона.</div>';
     if (graphData.length) {
       const width = 800, plotLeft = 52, plotRight = 780, plotTop = 24, plotBottom = 174;
@@ -1048,7 +1267,10 @@
       const xLabels = graphData.map((point, index) => index % labelStep === 0 || index === graphData.length - 1 ? `<text x="${xAt(index).toFixed(1)}" y="211" text-anchor="middle">${escapeHtml(point.label)}</text>` : "").join("");
       graphMarkup = `<svg class="history-graph-svg" viewBox="0 0 ${width} 225" role="img" aria-label="${graphMetric.label} по сезонам"><line x1="${plotLeft}" y1="${plotTop}" x2="${plotRight}" y2="${plotTop}" class="graph-gridline"/><line x1="${plotLeft}" y1="${plotBottom}" x2="${plotRight}" y2="${plotBottom}" class="graph-gridline"/><text x="4" y="${plotTop + 4}">${escapeHtml(graphMetric.format(maxValue))}</text><text x="4" y="${plotBottom + 4}">${escapeHtml(graphMetric.format(min))}</text><path d="${linePath}" class="history-graph-line"/>${markers}${xLabels}</svg>`;
     }
-    elements.financialInfographic.innerHTML = `<div class="financial-chart-heading"><div><p class="section-label">ФИНАНСОВЫЕ ИТОГИ</p><h2>Движение денег за выбранный период</h2></div><div class="financial-period-controls"><label for="financial-period-select">Период</label><select id="financial-period-select">${options}</select><span class="financial-season-badge">${periodLabel}</span></div></div><div class="financial-summary"><article><span>Приходы</span><b class="financial-positive">+${money(totalIncome)} ₽</b></article><article><span>Расходы</span><b class="financial-negative">−${money(totalExpenses)} ₽</b></article><article><span>Разница</span><b class="${net >= 0 ? "financial-positive" : "financial-negative"}">${net >= 0 ? "+" : "−"}${money(Math.abs(net))} ₽</b></article><article><span>Средний тариф содержания УО</span><b>${money(averageTariff)} ₽/м²</b></article></div><div class="financial-bars">${rows.map(row => `<div class="financial-bar-row"><span>${row.label}</span><div class="financial-bar-track"><i class="financial-bar-fill ${row.type}" style="width:${Math.max(row.value > 0 ? 2 : 0, row.value / max * 100)}%"></i></div><b>${row.type === "income" ? "+" : "−"}${money(row.value)} ₽</b></div>`).join("")}</div><section class="history-graph-panel"><div class="history-graph-heading"><div><p class="section-label">ГРАФИКИ</p><h3>${graphMetric.label} по сезонам и годам</h3></div><label for="graph-metric-select">Показатель<select id="graph-metric-select">${Object.entries(graphMetrics).map(([key, metric]) => `<option value="${key}">${metric.label}</option>`).join("")}</select></label></div>${graphMarkup}</section>`;
+    elements.financialInfographic.innerHTML = `<div class="financial-chart-heading"><div><p class="section-label">ФИНАНСОВЫЕ ИТОГИ</p><h2>Движение денег за выбранный период</h2></div><div class="financial-period-controls"><label for="financial-scope-select">Показать</label><select id="financial-scope-select">${scopeOptions}</select><label for="financial-period-select">Период</label><select id="financial-period-select">${options}</select><span class="financial-season-badge">${periodLabel}</span></div></div><div class="financial-summary"><article><span>Приходы</span><b class="financial-positive">+${money(totalIncome)} ₽</b></article><article><span>Расходы</span><b class="financial-negative">−${money(totalExpenses)} ₽</b></article><article><span>Разница</span><b class="${net >= 0 ? "financial-positive" : "financial-negative"}">${net >= 0 ? "+" : "−"}${money(Math.abs(net))} ₽</b></article><article><span>Средний тариф содержания УО</span><b>${money(averageTariff)} ₽/м²</b></article></div><div class="financial-bars">${rows.map(row => `<div class="financial-bar-row"><span>${row.label}</span><div class="financial-bar-track"><i class="financial-bar-fill ${row.type}" style="width:${Math.max(row.value > 0 ? 2 : 0, row.value / max * 100)}%"></i></div><b>${row.type === "income" ? "+" : "−"}${money(row.value)} ₽</b></div>`).join("")}</div><section class="history-graph-panel"><div class="history-graph-heading"><div><p class="section-label">ГРАФИКИ</p><h3>${graphMetric.label} по сезонам и годам</h3></div><label for="graph-metric-select">Показатель<select id="graph-metric-select">${Object.entries(availableGraphMetrics).map(([key, metric]) => `<option value="${key}">${metric.label}</option>`).join("")}</select></label></div>${graphMarkup}</section>`;
+    const scopeSelect = elements.financialInfographic.querySelector("#financial-scope-select");
+    scopeSelect.value = financialHouseSelection;
+    scopeSelect.addEventListener("change", () => { financialHouseSelection = scopeSelect.value; renderFinancialInfographic(); });
     const select = elements.financialInfographic.querySelector("#financial-period-select");
     select.value = financialPeriodSelection;
     select.addEventListener("change", () => { financialPeriodSelection = select.value; renderFinancialInfographic(); });
@@ -1075,7 +1297,23 @@
     return success;
   }
   function countEvent(name, amount = 1) { state.yearStats[name] += amount; state.totals[name] += amount; }
-  function recordHouseRequest(houseName, kind, amount = 1) {
+  const HOUSE_FINANCIAL_KEYS = ["collection", "paidIncome", "improvementIncome", "upkeep", "salaries", "fines", "compensation", "problemRepairs", "contractors", "materials", "developerRecovered", "problemMaterials", "problemContractors", "problemLabor", "averageTariff", "collectionRate"];
+  function recordHouseFinancial(houseName, key, amount) {
+    if (!houseName || !Number.isFinite(Number(amount))) return;
+    state.seasonHouseFinancials ||= {};
+    const record = state.seasonHouseFinancials[houseName] ||= Object.fromEntries(HOUSE_FINANCIAL_KEYS.map(field => [field, 0]));
+    record[key] = Math.round(((Number(record[key]) || 0) + Number(amount)) * 100) / 100;
+  }
+  function allocateHouseFinancial(key, amount) {
+    const homes = managedHomes();
+    const totalArea = homes.reduce((sum, home) => sum + Math.max(0, Number(home.area) || 0), 0);
+    if (!totalArea || !amount) return;
+    homes.forEach(home => recordHouseFinancial(home.name, key, amount * Math.max(0, Number(home.area) || 0) / totalArea));
+  }
+  function marketMaterialValue(units) {
+    const unitCost = Math.max(0, Number(CONFIG.economy.materialCostPerUnit) || 0);
+    return Math.round(Math.max(0, Number(units) || 0) * unitCost * (Number(CONFIG.economy.materialMarketPriceMultiplier) || 1) * 100) / 100;
+  }  function recordHouseRequest(houseName, kind, amount = 1) {
     const name = houseName || state.houseName;
     state.houseRequestCounts ||= {};
     state.houseRequestCounts[name] ||= { accepted: 0, completed: 0 };
@@ -1173,25 +1411,47 @@
     if (companyInput && companyInput.value !== state.companyName) companyInput.value = state.companyName;
     const startingHouseSelect = document.getElementById("starting-house-select");
     if (startingHouseSelect) {
-      if (!startingHouseSelect.options.length) startingHouseSelect.innerHTML = HOUSE_CARDS.map(template => {
-        const house = template.name === state.houseName ? managedHomeByName(state.houseName) : state.houseDeck.find(item => item.name === template.name) || materializeHouse(template);
-        return `<option value="${escapeHtml(house.name)}">${escapeHtml(house.name)} · ${escapeHtml(homeClassName(house))} · ${quantity(house.area)} м² · ${quantity(house.age || 0)} лет · ${escapeHtml(house.address)}</option>`;
+      let deckRepaired = false;
+      const availableStartingHouses = HOUSE_CARDS.map(template => {
+        if (template.name === state.houseName) return managedHomeByName(state.houseName) || materializeHouse(template);
+        let house = state.houseDeck.find(item => item.name === template.name);
+        if (!house) {
+          house = materializeHouse(template);
+          state.houseDeck.push(house);
+          deckRepaired = true;
+        }
+        return house;
+      });
+      const optionsMarkup = availableStartingHouses.map(house => {
+        const developerName = developerDefinition(house.developerId)?.name || "застройщик не указан";
+        return `<option value="${escapeHtml(house.name)}">${escapeHtml(house.address)} · ${escapeHtml(homeClassName(house))} · S ${quantity(house.area)} м² · ${quantity(house.age || 0)} лет · БО ${money(homeBaseMaintenance(house))} ₽/ход · ${escapeHtml(developerName)}</option>`;
       }).join("");
-      if (HOUSE_CARDS.some(house => house.name === state.houseName)) startingHouseSelect.value = state.houseName;
+      if (startingHouseSelect.dataset.houseOptions !== optionsMarkup) {
+        startingHouseSelect.innerHTML = optionsMarkup;
+        startingHouseSelect.dataset.houseOptions = optionsMarkup;
+      }
+      startingHouseSelect.value = state.houseName;
+      if (deckRepaired) saveState();
       startingHouseSelect.onchange = () => {
         if (state.phase !== "preparation") return;
         const previousHouse = managedHomeByName(state.houseName);
         let house = state.houseDeck.find(item => item.name === startingHouseSelect.value);
-        if (!house && previousHouse?.name !== startingHouseSelect.value) house = materializeHouse(HOUSE_CARDS.find(item => item.name === startingHouseSelect.value));
-        if (!house) return;
+        if (!house && previousHouse?.name !== startingHouseSelect.value) {
+          const template = HOUSE_CARDS.find(item => item.name === startingHouseSelect.value);
+          if (template) {
+            house = materializeHouse(template);
+            state.houseDeck.push(house);
+          }
+        }
+        if (!house && previousHouse?.name !== startingHouseSelect.value) return;
+        if (!house) house = previousHouse;
         if (previousHouse && previousHouse.name !== house.name && !state.houseDeck.some(item => item.name === previousHouse.name)) state.houseDeck.push({ ...previousHouse, equipment: [...houseEquipmentIds(previousHouse)] });
-        state.houseName = house.name; state.managedSinceYear = state.year; state.houseAddress = house.address; state.primaryArea = house.area; state.area = house.area + state.additionalHomes.reduce((sum, owned) => sum + owned.area, 0);
-        state.houseAge = Number(house.age) || 0; state.houseClass = house.houseClass; state.houseEquipment = houseEquipmentIds(house); state.baseMaintenance = calculateHouseMaintenance(house.area, state.houseEquipment); state.houseRepairWarranties = {};
+        state.houseName = house.name; state.houseDeveloperId = house.developerId; state.managedSinceYear = state.year; state.managedSinceTurn = state.turn; state.houseAddress = house.address; state.primaryArea = house.area; state.area = house.area + state.additionalHomes.reduce((sum, owned) => sum + owned.area, 0);
+        state.houseAge = Number(house.age) || 0; state.houseClass = house.houseClass; state.houseEquipment = houseEquipmentIds(house); state.baseMaintenance = Number.isFinite(house.baseMaintenance) ? house.baseMaintenance : calculateHouseMaintenance(house.area, state.houseEquipment); state.houseRepairWarranties = {};
         state.houseDeck = state.houseDeck.filter(item => item.name !== house.name);
         saveState(); render();
       };
-    }
-    const startingSeasonSelect = document.getElementById("starting-season-select");
+    }    const startingSeasonSelect = document.getElementById("starting-season-select");
     const seasonDurationSelect = document.getElementById("season-duration-select");
     const badGameCheckbox = document.getElementById("bad-game-mode-checkbox");
     if (startingSeasonSelect) { startingSeasonSelect.value = String(state.startingSeasonIndex); startingSeasonSelect.onchange = () => { if (state.phase === "preparation") { state.startingSeasonIndex = Number(startingSeasonSelect.value); saveState(); } }; }
@@ -1400,9 +1660,27 @@
       step.classList.toggle("guide-done", guideStep > index);
       step.classList.toggle("guide-skipped", (index === 1 && !CONFIG.rules.inspectionSeasonIndices.includes(state.seasonIndex) && guideStep > 1) || (index === 5 && guideStep > 5 && !hasLawyer()));
     });
-    renderRealEstateMarket(); renderHouseCard(); renderContractorManagement(); renderPenalties(); renderMarket(); renderTeam(); renderRosterReference(); renderRequests(); renderOssCapitalRepairButtons(); showOssHistory(); renderLog();
+    renderDeveloperDirectory(); renderRealEstateMarket(); renderHouseCard(); renderContractorManagement(); renderPenalties(); renderMarket(); renderTeam(); renderRosterReference(); renderRequests(); renderOssCapitalRepairButtons(); showOssHistory(); renderLog();
     renderMobileInterface();
     if (DEV_MODE) renderDevTools();
+  }
+
+  function renderDeveloperDirectory() {
+    const list = document.getElementById("developer-list");
+    const panel = document.getElementById("developer-directory");
+    if (!list || !panel) return;
+    panel.hidden = false;
+    const managedCounts = new Map();
+    managedHomes().forEach(home => managedCounts.set(home.developerId, (managedCounts.get(home.developerId) || 0) + 1));
+    const marketCounts = new Map();
+    (state.houseDeck || []).forEach(home => marketCounts.set(home.developerId, (marketCounts.get(home.developerId) || 0) + 1));
+    const developers = [...DEVELOPERS].sort((a, b) => (managedCounts.get(b.id) || 0) - (managedCounts.get(a.id) || 0));
+    list.innerHTML = developers.length ? `<div class="developer-table-wrap"><table class="developer-table"><thead><tr><th>Застройщик</th><th>Статус</th><th>На рынке</th><th>В управлении</th></tr></thead><tbody>${developers.map(developer => {
+      const status = state.developerStatus?.[developer.id];
+      const condition = developerCondition(developer.id);
+      const liquidated = condition === "liquidated";
+      return `<tr class="${liquidated ? "is-bankrupt" : "is-operating"}"><th scope="row">${escapeHtml(developer.name)}</th><td><span class="developer-status">${developerConditionLabel(condition)}</span></td><td>${marketCounts.get(developer.id) || 0}</td><td>${managedCounts.get(developer.id) || 0}</td></tr>`;
+    }).join("")}</tbody></table></div>` : '<p class="real-estate-note">Пул застройщиков не настроен.</p>';
   }
 
   function renderRealEstateMarket() {
@@ -1471,7 +1749,7 @@
     if (!home.primary) state.additionalHomes = state.additionalHomes.filter(item => item.name !== houseName);
     else if (state.additionalHomes.length) {
       const promoted = state.additionalHomes.shift();
-      state.houseName = promoted.name; state.managedSinceYear = promoted.managedSinceYear || state.year; state.houseAddress = promoted.address; state.primaryArea = promoted.area; state.houseAge = promoted.age || 0; state.houseClass = promoted.houseClass; state.houseEquipment = houseEquipmentIds(promoted);
+      state.houseName = promoted.name; state.houseDeveloperId = promoted.developerId; state.managedSinceYear = promoted.managedSinceYear || state.year; state.managedSinceTurn = Number.isInteger(promoted.managedSinceTurn) ? promoted.managedSinceTurn : state.turn; state.houseAddress = promoted.address; state.primaryArea = promoted.area; state.houseAge = promoted.age || 0; state.houseClass = promoted.houseClass; state.houseEquipment = houseEquipmentIds(promoted);
       state.baseMaintenance = calculateHouseMaintenance(promoted.area, state.houseEquipment); state.tariffPerSquareMeter = promoted.tariffPerSquareMeter; state.tariffOssResolvedYear = promoted.tariffOssResolvedYear;
       state.primaryDebtRecoverable = promoted.debtRecoverable || 0; state.primaryDebtIrrecoverable = promoted.debtIrrecoverable || 0;
       state.primaryCollectionStats = promoted.collectionStats || { billed: 0, collected: 0, periods: 0 }; state.primaryLastCollectionRate = promoted.lastCollectionRate;
@@ -1522,13 +1800,14 @@
         const cost = project ? problemRepairCost(project) : 0;
         const severity = Math.max(0, Math.min(100, wearByCategory[definition.category]));
         const hue = Math.max(0, 120 - severity * 4);
-        return `<li style="background:hsl(${hue} 72% 94%);border-color:hsl(${hue} 45% 80%);color:hsl(${hue} 48% 30%)"><span><b>${escapeHtml(definition.category)}</b><small>Износ ${wearByCategory[definition.category]}% · ремонт ${money(cost)} ₽<br>Если проблему не устранить: ${escapeHtml(PROBLEM_CONSEQUENCES[definition.category])}</small></span></li>`;
+        return `<li class="house-problem-tooltip" data-tooltip="${escapeHtml(PROBLEM_CONSEQUENCES[definition.category] || "")}" tabindex="0" style="background:hsl(${hue} 72% 94%);border-color:hsl(${hue} 45% 80%);color:hsl(${hue} 48% 30%)"><span><b>${escapeHtml(definition.category)}</b><small>Износ ${wearByCategory[definition.category]}% · ремонт ${money(cost)} ₽</small></span></li>`;
       }).join("");
       const requestTotals = state.houseRequestCounts?.[home.name] || { accepted: 0, completed: 0 };
       const warrantyByCategory = home.primary ? state.houseRepairWarranties : home.repairWarranties;
       const homeWarrantyUntil = home.primary ? state.houseWarrantyUntilTurn : home.warrantyUntilTurn;
-      const warrantyStatus = Object.entries(warrantyByCategory || {}).filter(([, warranty]) => warranty.expiresTurn >= state.turn).map(([category, warranty]) => `<span>${escapeHtml(category)}: осталось сезонов гарантии ${Math.max(0, warranty.expiresTurn - state.turn + 1)}</span>`).join("");
-      const activeHouseWarranty = Number.isInteger(homeWarrantyUntil) && homeWarrantyUntil >= state.turn;
+      const warrantyStatus = Object.entries(warrantyByCategory || {}).filter(([, warranty]) => warranty.expiresTurn >= state.turn).map(([category, warranty]) => `<span class="house-info-tooltip" data-tooltip="В течение этого срока по данной категории работ действует гарантия от исполнителя" tabindex="0">${escapeHtml(category)}: осталось сезонов гарантии ${Math.max(0, warranty.expiresTurn - state.turn + 1)}</span>`).join("");
+      const activeDeveloperWarranty = developerOperational(home) && (Number(home.age) || 0) < (CONFIG.rules.developerWarrantyAgeYears ?? 5);
+      const activeHouseWarranty = false;
       const unsafeSinceTurn = home.primary ? state.houseUnsafeSinceTurn : home.unsafeSinceTurn;
       const unsafeReasons = home.primary ? state.houseUnsafeReasons : (home.unsafeReasons || []);
       const unsafeNotice = unsafeSinceTurn != null ? `<div class="house-unsafe-notice"><strong>ДОМ ПОД УГРОЗОЙ АВАРИЙНОГО ПРИЗНАНИЯ</strong><span>${unsafeReasons.map(escapeHtml).join(" · ")}</span><span>До автоматического признания: ${unsafeHouseSeasonsRemaining(home.name)} полных сезонов.</span><button class="recognize-house-unsafe" data-house="${escapeHtml(home.name)}" type="button">Признать дом аварийным</button></div>` : "";
@@ -1538,6 +1817,18 @@
       const improvementIncome = homeImprovementIncome(home);
       const improvementIncomeRow = improvementIncome > 0 ? `<tr><th>Доход</th><td colspan="3">${money(improvementIncome)} ₽ / ход</td></tr>` : "";
       const serviceYears = Math.max(0, state.year - (Number.isInteger(home.managedSinceYear) ? home.managedSinceYear : state.year) + (state.phase === "annualReport" ? 1 : 0));
+      const classSpec = houseClassSpec(home);
+      const classEquipment = (classSpec.equipment || []).map(id => HOUSE_EQUIPMENT[id]?.name || id).join(", ") || "не предусмотрено";
+      const classPlusCount = homeClassPlusCount(home);
+      const classTooltip = [`Основной класс: ${classSpec.name || "Бизнес"}`, `Площадь: ${classSpec.areaMin}–${classSpec.areaMax} м²`, `Возраст при получении: ${classSpec.ageMin}–${classSpec.ageMax} лет`, `Заявок за ход: ${classSpec.requestsMin}–${classSpec.requestsMax}`, `Базовый бонус собираемости: +${classSpec.collectionBonusPercent || 0}%`, `Инженерное оборудование: ${classEquipment}`, "────────", `Бонус от каждого «+»: +2% собираемости; у дома ${classPlusCount} шт. = +${classPlusCount * 2}%`].join("\n");
+      const ageTooltip = `Дом введен в эксплуатацию ${quantity(home.age || 0)} лет назад`;
+      const serviceYearsTooltip = `Данный дом находится в обслуживании вашей Управляющей компании уже ${quantity(serviceYears)} лет`;
+      const tariffTooltip = "Тариф с единицы площади за ход";
+      const maintenanceTooltip = "Сумма заключенных с подрядными организациями договоров на обслуживание систем в доме";
+      const collectionTooltip = "Значение собираемости на доме";
+      const wearTooltip = "Величина общего износа здания с учетом всех отдельных категорий проблем";
+      const debtTooltip = "Общая сумма задолженности на данном доме";
+      const requestsTooltip = "Соотношение выполненных заявок к поступившим";
       const improvementLabels = { barriers: "Ш", cameras: "К", closedTerritory: "З", cellTower: "С", rentSpace: "А" };
       const improvementCounts = [...new Set(homeImprovementIds(home))].map(id => [id, homeImprovementCount(home, id)]);
       const improvementBadges = improvementCounts.map(([id, count]) => {
@@ -1562,7 +1853,7 @@
         return improvement && letter ? `<span class="${classes}" data-count="${count > 1 ? count : ""}" data-tooltip="${escapeHtml(tooltipLines.join("\n"))}" aria-label="${escapeHtml(tooltipLines.join(" · "))}" role="img" tabindex="0">${letter}</span>` : "";
       }).join("");
       const equipmentBadges = homeEquipmentBadges(home);
-      return `<article class="house-property-card">${unsafeNotice}<div class="house-card-heading"><div class="house-name-block"><h2><button type="button" class="house-name-edit" data-house="${escapeHtml(home.name)}" title="Переименовать дом"><span>${escapeHtml(home.name)}</span><span class="house-name-pencil" aria-hidden="true">✎</span></button></h2></div><div class="house-card-badges"><div class="house-equipment-badges" aria-label="Инженерное оборудование и уборка">${equipmentBadges}</div><div class="house-improvement-badges" aria-label="Утверждённые улучшения">${improvementBadges}</div></div></div><table class="house-info-table"><tbody><tr><th>Адрес</th><td colspan="3">${escapeHtml(home.address)}</td></tr><tr><th>Класс</th><td>${escapeHtml(homeClassName(home))}</td><th>Лет в обслуживании</th><td>${quantity(serviceYears)}</td></tr><tr><th title="Возраст дома">t</th><td>${quantity(home.age || 0)} лет</td><th title="Площадь">S</th><td>${quantity(home.area)} м²</td></tr><tr><th title="Тариф">Т</th><td>${money(currentTariff(home))} ₽ / м²</td><th>БО</th><td>${money(maintenance)} ₽ / ход</td></tr>${improvementIncomeRow}<tr><th title="Собираемость">%</th><td>${home.lastCollectionRate == null ? "—" : `${home.lastCollectionRate}%`} / ${collectionRate == null ? "—" : `${collectionRate}%`}</td><th title="Общий износ">🛠️</th><td>${overallWear}%</td></tr><tr><th title="Долг жителей"><span class="house-debt-symbol">💰❌</span></th><td>${money(homeDebt)} ₽</td><th>Заявки</th><td>${requestTotals.completed || 0}/${requestTotals.accepted || 0}</td></tr></tbody></table>${activeHouseWarranty || warrantyStatus ? `<div class="house-warranty-status"><b>Гарантия</b>${activeHouseWarranty ? `<span>Общий срок после гарантийных работ: осталось сезонов ${Math.max(0, homeWarrantyUntil - state.turn + 1)}</span>` : ""}${warrantyStatus}</div>` : ""}<div class="house-problems"><h3>Проблемы дома <span>оценка по категориям</span></h3><ul>${problems || '<li class="no-home-problems">Проблем не выявлено</li>'}</ul></div></article>`;
+      return `<article class="house-property-card">${unsafeNotice}<div class="house-card-heading"><div class="house-name-block"><h2><button type="button" class="house-name-edit" data-house="${escapeHtml(home.name)}" title="Переименовать дом"><span>${escapeHtml(home.name)}</span><span class="house-name-pencil" aria-hidden="true">✎</span></button></h2></div><div class="house-card-badges"><div class="house-equipment-badges" aria-label="Инженерное оборудование и уборка">${equipmentBadges}</div><div class="house-improvement-badges" aria-label="Утверждённые улучшения">${improvementBadges}</div></div></div><table class="house-info-table"><tbody><tr><th>Адрес</th><td colspan="3">${escapeHtml(home.address)}</td></tr><tr><th>Застройщик</th><td colspan="3"><span class="house-developer-name house-info-tooltip ${developerBankrupt(home) ? "developer-bankrupt-name" : ""}" data-tooltip="${developerConditionLabel(developerCondition(home.developerId))}" tabindex="0">${escapeHtml(developerDefinition(home.developerId)?.name || "Не указан")}</span></td></tr><tr><th>Класс</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(classTooltip)}" tabindex="0">${escapeHtml(homeClassName(home))}</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(serviceYearsTooltip)}" tabindex="0">Лет в УО</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(serviceYearsTooltip)}" tabindex="0">${quantity(serviceYears)}</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(ageTooltip)}" tabindex="0">t</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(ageTooltip)}" tabindex="0">${quantity(home.age || 0)} лет</td><th title="Площадь">S</th><td>${quantity(home.area)} м²</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(tariffTooltip)}" tabindex="0">Т</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(tariffTooltip)}" tabindex="0">${money(currentTariff(home))} ₽ / м²</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(maintenanceTooltip)}" tabindex="0">БО</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(maintenanceTooltip)}" tabindex="0">${money(maintenance)} ₽ / ход</td></tr>${improvementIncomeRow}<tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(collectionTooltip)}" tabindex="0">%</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(collectionTooltip)}" tabindex="0">${home.lastCollectionRate == null ? "—" : `${home.lastCollectionRate}%`} / ${collectionRate == null ? "—" : `${collectionRate}%`}</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(wearTooltip)}" tabindex="0">🛠️</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(wearTooltip)}" tabindex="0">${overallWear}%</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(debtTooltip)}" tabindex="0"><span class="house-debt-symbol">💰❌</span></th><td class="house-info-tooltip" data-tooltip="${escapeHtml(debtTooltip)}" tabindex="0">${money(homeDebt)} ₽</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(requestsTooltip)}" tabindex="0">Заявки</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(requestsTooltip)}" tabindex="0">${requestTotals.completed || 0}/${requestTotals.accepted || 0}</td></tr></tbody></table>${activeDeveloperWarranty || warrantyStatus ? `<div class="house-warranty-status"><b>Гарантия</b>${activeDeveloperWarranty ? "<span>Гарантия застройщика действует.</span>" : ""}${warrantyStatus}</div>` : ""}<div class="house-problems"><h3>Проблемы дома <span>оценка по категориям</span></h3><ul>${problems || '<li class="no-home-problems">Проблем не выявлено</li>'}</ul></div></article>`;
     };
     elements.houseCard.innerHTML = managedHomes().map(renderHome).join("");
     elements.houseCard.querySelectorAll(".recognize-house-unsafe").forEach(button => button.addEventListener("click", () => {
@@ -1640,31 +1931,37 @@
     });
   }
   function renameManagedHouse(oldName) {
-    const home = managedHomeByName(oldName);
-    if (!home) return;
-    const nextName = window.prompt("Введите новое название дома (от 3 до 25 символов, включая пробелы):", oldName)?.trim();
-    if (!nextName || nextName === oldName) return;
-    if (nextName.length < 3 || nextName.length > 25) {
-      showToast("Название дома должно содержать от 3 до 25 символов, включая пробелы.");
-      return;
-    }
-    if (managedHomes().some(item => item.name.toLocaleLowerCase() === nextName.toLocaleLowerCase())) {
-      showToast("Дом с таким названием уже есть в управлении.");
-      return;
-    }
-    if (home.primary) state.houseName = nextName;
-    else home.name = nextName;
-    for (const keyed of [state.homeImprovements, state.houseCollectionHistory, state.houseRequestCounts, state.houseContractors, state.sealedGarbageChutes]) {
-      if (keyed && Object.prototype.hasOwnProperty.call(keyed, oldName)) {
-        keyed[nextName] = keyed[oldName];
-        delete keyed[oldName];
+    if (!managedHomeByName(oldName)) return;
+    const overlay = document.createElement("div");
+    overlay.className = "house-rename-overlay";
+    overlay.innerHTML = `<section class="house-rename-dialog" role="dialog" aria-modal="true" aria-labelledby="house-rename-title"><p class="section-label">ИЗМЕНЕНИЕ КАРТОЧКИ ДОМА</p><h2 id="house-rename-title">Ввод данных</h2><form><label for="house-rename-input">Название дома</label><input id="house-rename-input" type="text" minlength="3" maxlength="25" autocomplete="off"><div class="house-rename-counter-row"><small>От 3 до 25 символов, включая пробелы</small><output id="house-rename-counter"></output></div><div class="house-rename-actions"><button type="button" data-rename-cancel>Отмена</button><button type="submit" class="primary-button">Сохранить</button></div></form></section>`;
+    document.body.append(overlay);
+    const form = overlay.querySelector("form");
+    const input = overlay.querySelector("#house-rename-input");
+    const counter = overlay.querySelector("#house-rename-counter");
+    input.value = oldName;
+    const updateCounter = () => { counter.textContent = `${input.value.length}/25`; counter.classList.toggle("is-invalid", input.value.trim().length < 3); };
+    const close = () => overlay.remove();
+    input.addEventListener("input", updateCounter);
+    overlay.querySelector("[data-rename-cancel]").addEventListener("click", close);
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const nextName = input.value.trim();
+      const home = managedHomeByName(oldName);
+      if (!home) { close(); return; }
+      if (nextName.length < 3 || nextName.length > 25) { showToast("Название дома должно содержать от 3 до 25 символов, включая пробелы."); input.focus(); return; }
+      if (managedHomes().some(item => item.name.toLocaleLowerCase() === nextName.toLocaleLowerCase() && item.name !== oldName)) { showToast("Дом с таким названием уже есть в управлении."); input.focus(); return; }
+      if (nextName === oldName) { close(); return; }
+      if (home.primary) state.houseName = nextName; else home.name = nextName;
+      for (const keyed of [state.homeImprovements, state.houseCollectionHistory, state.houseRequestCounts, state.houseContractors, state.sealedGarbageChutes]) {
+        if (keyed && Object.prototype.hasOwnProperty.call(keyed, oldName)) { keyed[nextName] = keyed[oldName]; delete keyed[oldName]; }
       }
-    }
-    for (const collection of [state.requests, state.cancelledRequests, state.houseProblems, state.penalties, state.compensations, state.legalCases, state.warrantyCourtCases]) {
-      collection?.forEach(item => { if (item.houseName === oldName) item.houseName = nextName; });
-    }
-    addLog(`Дом «${oldName}» переименован в «${nextName}».`);
-    saveState(); render(); showToast(`Дом теперь называется «${nextName}».`);
+      for (const collection of [state.requests, state.cancelledRequests, state.houseProblems, state.penalties, state.compensations, state.legalCases, state.warrantyCourtCases]) collection?.forEach(item => { if (item.houseName === oldName) item.houseName = nextName; });
+      addLog(`Дом «${oldName}» переименован в «${nextName}».`);
+      close(); saveState(); render(); showToast(`Дом теперь называется «${nextName}».`);
+    });
+    updateCounter(); input.focus(); input.select();
   }
 
   function renderInspectionPanel() {
@@ -1896,8 +2193,42 @@
     panel.hidden = !content;
   }
 
+  function sendDeveloperDemand(houseName) {
+    if (state.phase !== "problems") return;
+    const home = managedHomeByName(houseName);
+    const problems = developerWarrantyProblems(home);
+    const condition = developerCondition(home?.developerId);
+    const used = state.developerDemandUsedTurnByHome ||= {};
+    if (!home || !problems.length || condition === "liquidated" || activeDeveloperWarrantyCase(houseName) || used[houseName] === state.turn) return;
+    const chance = Number(CONFIG.rules.developerPretrialSuccessChanceByStatus?.[condition]) || 0;
+    if (!chance) return;
+    used[houseName] = state.turn;
+    const demandLog = [];
+    const success = checkChance(`досудебная претензия застройщику ${home.name}`, chance, `состояние «${developerConditionLabel(condition)}»: ${Math.round(chance * 100)}%`, demandLog);
+    if (success) {
+      const fraction = Number(CONFIG.rules.developerPretrialRepairFractionByStatus?.[condition]) || 1;
+      const minimum = Number(CONFIG.rules.developerPretrialMinimumProblemsByStatus?.[condition]) || 1;
+      const count = Math.min(problems.length, condition === "operational" ? problems.length : Math.max(minimum, Math.ceil(problems.length * fraction)));
+      const selected = (condition === "operational" ? problems : shuffle([...problems])).slice(0, count);
+      const result = resolveProblemsByDeveloper(home.name, selected.map(problem => problem.id), "досудебная претензия", demandLog);
+      demandLog.push(`Досудебная претензия застройщику «${developerDefinition(home.developerId)?.name || ""}» по адресу «${home.address}» удовлетворена; устранено ${result.count} из ${problems.length} гарантийных проблем.`);
+    } else demandLog.push(`Досудебная претензия застройщику «${developerDefinition(home.developerId)?.name || ""}» по адресу «${home.address}» отклонена; проблемы остались.`);
+    addLog(demandLog.join(" "));
+    saveState(); render(); showToast(success ? "Застройщик устранил проблемы по гарантии." : "Застройщик отказал по досудебной претензии.");
+  }
   function renderProblemPanel() {
-    const rows = problemProjects().map(project => {
+    const projects = problemProjects();
+    const developerDemandRows = managedHomes().flatMap(home => {
+      const problems = developerWarrantyProblems(home);
+      if (!problems.length) return [];
+      const condition = developerCondition(home.developerId);
+      const chance = Number(CONFIG.rules.developerPretrialSuccessChanceByStatus?.[condition]) || 0;
+      const used = state.developerDemandUsedTurnByHome?.[home.name] === state.turn;
+      const activeCase = activeDeveloperWarrantyCase(home.name);
+      const button = activeCase ? `<span class="legal-empty">По дому уже идёт суд с застройщиком</span>` : `<button class="oss-repair-button developer-demand-button" type="button" data-developer-demand="${escapeHtml(home.name)}" ${used ? "disabled" : ""}>${used ? "Претензия уже направлена в этом ходу" : `Направить претензию · ${Math.round(chance * 100)}%`}</button>`;
+      return [`<article class="legal-option"><div><strong>${escapeHtml(home.address)} · ${escapeHtml(developerDefinition(home.developerId)?.name || "застройщик")}</strong><span>Действующая гарантия · проблем: ${problems.length} · состояние: ${developerConditionLabel(condition)}</span></div>${button}</article>`];
+    }).join("");
+    const rows = projects.map(project => {
       const cards = problemProjectCards(project);
       const stageIndex = Math.min(project.repairStageIndex || 0, project.repairStages.length - 1);
       const stage = project.repairStages[stageIndex];
@@ -1936,19 +2267,21 @@
       const unsafeSince = home?.primary ? state.houseUnsafeSinceTurn : home?.unsafeSinceTurn;
       const status = unsafeSince != null ? `<span class="unsafe-countdown">До автоматического признания дома аварийным: ${unsafeHouseSeasonsRemaining(home.name)} полных сезонов</span>` : "";
       const homeName = project.houseName || state.houseName;
+      const demandButton = "";
       const categoryWear = cards.reduce((sum, card) => sum + card.wear, 0);
       const voteKey = `${homeName}:${project.category}`;
       const retryTurn = home?.capitalRepairOssRetryTurn?.[project.category] || 0;
-      const canVoteForCapitalRepair = state.phase === "problems" && categoryWear >= (CONFIG.oss?.capitalRepairWearThresholdPercent ?? 60) && retryTurn <= state.turn && !state.ossVoteUsedCategories.includes(voteKey);
+      const canVoteForCapitalRepair = state.phase === "problems" && Number(home?.age) > 5 && categoryWear >= (CONFIG.oss?.capitalRepairWearThresholdPercent ?? 60) && retryTurn <= state.turn && !state.ossVoteUsedCategories.includes(voteKey);
       const ossButton = canVoteForCapitalRepair ? `<button class="oss-repair-button inline-problem-oss-button" type="button" data-oss-capital-repair="${escapeHtml(project.category)}" data-oss-house="${escapeHtml(homeName)}">ОСС: капитальный ремонт</button>` : "";
-      return `<article class="problem-repair-card"><div class="problem-repair-main"><div class="problem-repair-title-row"><strong>${escapeHtml(project.houseAddress || home?.address || state.houseAddress)} · ${escapeHtml(project.category)} · износ ${categoryWear}%</strong>${ossButton}</div><span>Карточек категории: ${cards.length}. Этапов: ${project.repairStages.length}; текущий ${stageIndex + 1}. +1 репутация за каждый завершённый этап.</span></div>${status}<div class="problem-stage-card"><h3>Этап ${stageIndex + 1} из ${project.repairStages.length}</h3><p>Материалы для проблемы всего: ${quantity(totalProjectMaterialNeed)} ед. · текущий этап: ${quantity(materialNeed)} ед. · осталось закупить: ${quantity(allMaterialNeed)} ед. (${money(allMaterialCost)} ₽)</p><div class="problem-material-actions">${materialButtons.join("") || `<span class="problem-material-paid">Материалы этапа закуплены</span>`}</div><div class="problem-work-list">${workRows || (stage.materialPurchased ? `<div class="problem-work-row"><span>Для этого этапа нужны только материалы.</span></div>` : "")}</div><div class="problem-repair-actions">${stageContractButton}${bulkContractButton}</div></div></article>`;
+      return `<article class="problem-repair-card"><div class="problem-repair-main"><div class="problem-repair-title-row"><strong>${escapeHtml(project.houseAddress || home?.address || state.houseAddress)} · ${escapeHtml(project.category)} · износ ${categoryWear}%</strong>${ossButton}</div><span>Карточек категории: ${cards.length}. Этапов: ${project.repairStages.length}; текущий ${stageIndex + 1}. +1 репутация за каждый завершённый этап.</span>${demandButton}</div>${status}<div class="problem-stage-card"><h3>Этап ${stageIndex + 1} из ${project.repairStages.length}</h3><p>Материалы для проблемы всего: ${quantity(totalProjectMaterialNeed)} ед. · текущий этап: ${quantity(materialNeed)} ед. · осталось закупить: ${quantity(allMaterialNeed)} ед. (${money(allMaterialCost)} ₽)</p><div class="problem-material-actions">${materialButtons.join("") || `<span class="problem-material-paid">Материалы этапа закуплены</span>`}</div><div class="problem-work-list">${workRows || (stage.materialPurchased ? `<div class="problem-work-row"><span>Для этого этапа нужны только материалы.</span></div>` : "")}</div><div class="problem-repair-actions">${stageContractButton}${bulkContractButton}</div></div></article>`;
     }).join("");
-    elements.problemPanel.innerHTML = `<div class="problem-panel-heading"><div><p class="section-label">ЭТАП · РЕШЕНИЕ ПРОБЛЕМ</p><h2>Материалы и ремонт дома</h2></div><span class="inspection-icon">⚒</span></div><p>Каждая проблема запускает ремонт из двух этапов; каждая дополнительная карта той же категории добавляет этап. Сначала закупи материалы для одного этапа или сразу для всех. Затем выполняй текущий этап сотрудниками или подрядчиком. Следующий этап станет доступен после завершения текущего.</p><div class="problem-repair-list">${rows || '<div class="problem-none">На доме нет известных проблем. Переходи к приёму заявок.</div>'}</div>`;
+    elements.problemPanel.innerHTML = `<div class="problem-panel-heading"><div><p class="section-label">ЭТАП · РЕШЕНИЕ ПРОБЛЕМ</p><h2>Материалы и ремонт дома</h2></div><span class="inspection-icon">⚒</span></div><p>Каждая проблема запускает ремонт из двух этапов; каждая дополнительная карта той же категории добавляет этап. Сначала закупи материалы для одного этапа или сразу для всех. Затем выполняй текущий этап сотрудниками или подрядчиком. Следующий этап станет доступен после завершения текущего.</p>${developerDemandRows ? `<section class="developer-guarantee-options"><h3>Гарантия застройщика</h3><div class="legal-options">${developerDemandRows}</div></section>` : ""}<div class="problem-repair-list">${rows || '<div class="problem-none">На доме нет известных проблем. Переходи к приёму заявок.</div>'}</div>`;
     elements.problemPanel.querySelectorAll("[data-problem-material]").forEach(button => button.addEventListener("click", () => purchaseProblemMaterials(button.dataset.problemMaterial, button.dataset.stage)));
     elements.problemPanel.querySelectorAll("[data-problem-stage-contract]").forEach(button => button.addEventListener("click", () => hireProblemContractor(button.dataset.problemStageContract, Number(button.dataset.stage))));
     elements.problemPanel.querySelectorAll("[data-problem-project-contract]").forEach(button => button.addEventListener("click", () => hireProblemContractor(button.dataset.problemProjectContract, "all")));
     elements.problemPanel.querySelectorAll("[data-problem-work]").forEach(button => button.addEventListener("click", () => assignProblemWork(button.dataset.problemWork, button.dataset.problemWorker, button.dataset.problemCategory, button.dataset.problemOvertime, Number(button.dataset.problemStage), Number(button.dataset.problemTask))));
     elements.problemPanel.querySelectorAll("[data-oss-capital-repair]").forEach(button => button.addEventListener("click", () => resolveOssCapitalRepair(button.dataset.ossCapitalRepair, button.dataset.ossHouse)));
+    elements.problemPanel.querySelectorAll("[data-developer-demand]").forEach(button => button.addEventListener("click", () => sendDeveloperDemand(button.dataset.developerDemand)));
   }
 
   function updateHouseSafetyStatus() {
@@ -1991,7 +2324,7 @@
     const oldHouseName = home.name;
     if (home.primary && state.additionalHomes.length) {
       const promoted = state.additionalHomes.shift();
-      state.houseName = promoted.name; state.managedSinceYear = promoted.managedSinceYear || state.year; state.houseAddress = promoted.address; state.primaryArea = promoted.area; state.houseAge = promoted.age; state.houseClass = promoted.houseClass; state.houseEquipment = houseEquipmentIds(promoted);
+      state.houseName = promoted.name; state.houseDeveloperId = promoted.developerId; state.managedSinceYear = promoted.managedSinceYear || state.year; state.managedSinceTurn = Number.isInteger(promoted.managedSinceTurn) ? promoted.managedSinceTurn : state.turn; state.houseAddress = promoted.address; state.primaryArea = promoted.area; state.houseAge = promoted.age; state.houseClass = promoted.houseClass; state.houseEquipment = houseEquipmentIds(promoted);
       state.houseRepairWarranties = promoted.repairWarranties || {}; state.houseWarrantyUntilTurn = promoted.warrantyUntilTurn;
       state.baseMaintenance = calculateHouseMaintenance(promoted.area, state.houseEquipment);
       state.tariffPerSquareMeter = promoted.tariffPerSquareMeter; state.tariffOssResolvedYear = promoted.tariffOssResolvedYear;
@@ -2045,6 +2378,8 @@
     addLog(`Завершён этап ${stageNumber} ремонта категории «${project.category}» на доме «${project.houseName}». Репутация +1.`);
     if (project.repairStageIndex >= project.repairStages.length) {
       const completedCards = problemProjectCards(project);
+      const home = managedHomeByName(project.houseName || state.houseName);
+      markDeveloperWarrantyProblemsPlayerResolved(project.houseName || state.houseName, completedCards.filter(problem => problem.developerWarrantyEligible || developerGuaranteeCoversProblem(home, problem)));
       state.houseProblems = state.houseProblems.filter(item => !completedCards.some(card => card.id === item.id));
       addLog(`Все ${project.repairStages.length} этапа категории «${project.category}» завершены. Карты проблемы сняты с дома.`);
     }
@@ -2077,8 +2412,11 @@
     const stockUsed = Math.min(state.materialStock, totalUnits);
     if (!changeCapital(-purchaseCost, "материалы для поэтапного ремонта дома")) return;
     consumeMaterials(totalUnits);
-    state.seasonFinancials.materials += purchaseCost;
-    toBuy.forEach(stage => { stage.materialPurchased = true; stage.materialCostPaid = stage.materialUnits / totalUnits * purchaseCost; });
+    state.seasonFinancials.materials += marketMaterialValue(totalUnits);
+    state.seasonFinancials.problemMaterials += marketMaterialValue(totalUnits);
+    recordHouseFinancial(project.houseName, "materials", marketMaterialValue(totalUnits));
+    recordHouseFinancial(project.houseName, "problemMaterials", marketMaterialValue(totalUnits));
+    toBuy.forEach(stage => { stage.materialPurchased = true; stage.materialCostPaid = stage.materialUnits / totalUnits * purchaseCost; recordDeveloperRepairCost(project, project.repairStages.indexOf(stage), { materialValue: stage.materialUnits * materialUnitCost() * CONFIG.economy.materialMarketPriceMultiplier }); });
     const stageMessage = stageSelection === "all" ? `закуплены материалы для ${toBuy.length} этапов` : `закуплены материалы для этапа ${(Number(stageSelection) || 0) + 1}`;
     const messages = [`Для проекта «${project.category}» ${stageMessage}: ${totalUnits} ед.`, `Со склада списано ${stockUsed} ед.; докуплено ${shortage} ед. по рыночной цене. Расход: −${money(purchaseCost)} ₽.`];
     const currentStage = project.repairStages[project.repairStageIndex];
@@ -2109,6 +2447,7 @@
         premium = plan.premium;
         if (premium && !changeCapital(-premium, "премия за переработку при решении проблемы")) return;
         state.seasonFinancials.salaries += premium;
+      allocateHouseFinancial("salaries", premium);
       } else setDissatisfied(employee);
     }
     if (!contribution) { showToast("У сотрудника нет свободной продуктивности нужной категории."); return; }
@@ -2117,6 +2456,12 @@
     task.done += contribution;
     const completed = problemStageComplete(stage);
     addLogSequence([`${roleName(employee.role)} ${employee.name} выполнил ${contribution} трудозатрат по этапу ${stageIndex + 1} категории «${project.category}» (${category})${overtimeMode === "paid" ? ` с премией ${money(premium)} ₽` : overtimeMode === "unpaid" ? " без премии; сотрудник недоволен" : " в пределах продуктивности"}.`]);
+    const stageLabor = problemStageTasks(stage).reduce((sum, item) => sum + item.requiredLabor, 0);
+    const laborSalaryValue = effectiveSalary(employee) / Math.max(1, effectiveProductivity(employee)) * contribution + premium;
+    state.seasonFinancials.problemLabor += laborSalaryValue;
+    recordHouseFinancial(project.houseName, "problemLabor", laborSalaryValue);
+    const contractorQuoteShare = stageLabor > 0 ? problemStageContractorPrice(stage) * contribution / stageLabor : 0;
+    recordDeveloperRepairCost(project, stageIndex, { salaryValue: laborSalaryValue, contractorQuoteValue: contractorQuoteShare });
     if (completed) finishProblemRepair(project, stage);
     if (checkBankruptcy()) { saveState(); render(); showToast(`После премии баланс достиг ${money(BANKRUPTCY_THRESHOLD)} ₽. Необходимо объявить банкротство.`); return; }
     saveState(); render(); showToast(completed ? `Этап ${stageIndex + 1} проблемы завершён силами штата.` : `Работа выполнена: ${contribution} трудозатрат.`);
@@ -2134,13 +2479,41 @@
 
     if (!changeCapital(-totalCost, "подрядные работы по этапам ремонта дома")) return;
     state.seasonFinancials.contractors += totalCost;
+    state.seasonFinancials.problemContractors += totalCost;
+    recordHouseFinancial(project.houseName, "contractors", totalCost);
+    recordHouseFinancial(project.houseName, "problemContractors", totalCost);
     const count = stages.length;
     const gross = stages.reduce((sum, stage) => sum + problemStageContractorWorkCost(stage), 0) + (Number(CONFIG.rules.problemRepairContractorCalloutFee) || 10);
     const discountPercent = bulk ? Math.min(100, count * (Number(CONFIG.rules.problemRepairBulkDiscountPerStagePercent) || 2)) : 0;
     addLog(`Подрядчик завершил ${count} этап(а/ов) категории «${project.category}» на доме «${project.houseName}»: база ${money(gross)} ₽${discountPercent ? `, скидка ${discountPercent}%` : " без скидки за объём"}; оплачено ${money(totalCost)} ₽. Материалы приобретены отдельно.`);
     stages.forEach(stage => { stage.executionMethod = "contractor"; stage.tasks.forEach(task => { task.done = task.labor; }); });
-    for (const stage of stages) finishProblemRepair(project, stage);
+    for (const stage of stages) { recordDeveloperRepairCost(project, project.repairStages.indexOf(stage), { contractorValue: totalCost / count, contractorQuoteValue: problemStageContractorPrice(stage) }); finishProblemRepair(project, stage); }
     saveState(); render(); showToast(`Подрядчик завершил ${count} этап(а/ов): −${money(totalCost)} ₽`);
+  }
+
+  function renderDevDeveloperControls(panel) {
+    const select = panel.querySelector("#dev-developer-select");
+    const conditionSelect = panel.querySelector("#dev-developer-condition");
+    const statusText = panel.querySelector("#dev-developer-status");
+    if (!select) return;
+    const selected = select.value || DEVELOPERS[0]?.id || "";
+    select.innerHTML = DEVELOPERS.map(developer => `<option value="${escapeHtml(developer.id)}">${escapeHtml(developer.name)} · ${developerConditionLabel(developerCondition(developer.id))}</option>`).join("") || '<option value="">Застройщиков нет</option>';
+    if (DEVELOPERS.some(developer => developer.id === selected)) select.value = selected;
+    const developer = developerDefinition(select.value);
+    const condition = developer ? developerCondition(developer.id) : "operational";
+    if (conditionSelect) conditionSelect.value = condition;
+    if (statusText) statusText.textContent = developer ? `${developer.name}: ${developerConditionLabel(condition)}.` : "Застройщик не выбран.";
+    const apply = panel.querySelector("#dev-developer-condition-apply");
+    if (apply) apply.disabled = !developer || conditionSelect?.value === condition;
+  }
+
+  function setDevDeveloperStatus(developerId, condition) {
+    const developer = developerDefinition(developerId);
+    if (!developer || !["operational", "financialProblems", "bankrupting", "liquidated"].includes(condition)) return;
+    state.developerStatus ||= {};
+    state.developerStatus[developer.id] = { ...(state.developerStatus[developer.id] || {}), condition, bankrupt: condition === "liquidated", bankruptYear: condition === "liquidated" ? state.year : null };
+    addLog(`DEV: состояние застройщика «${developer.name}» изменено на «${developerConditionLabel(condition)}».`);
+    saveState(); render(); showToast(`${developer.name}: ${developerConditionLabel(condition)}.`);
   }
 
   function renderDevTools() {
@@ -2174,11 +2547,14 @@
     }
     renderDevHomeControls(panel);
     renderDevContractorControls(panel);
+    renderDevDeveloperControls(panel);
     const timelineForm = panel.querySelector("#dev-timeline-form");
     if (timelineForm) { timelineForm.elements.year.value = state.year; timelineForm.elements.season.value = state.seasonIndex; }
     bindDevToolForms(panel);
     const form = document.getElementById("dev-request-form");
-    if (!form || form.dataset.bound) return;
+    if (!form) return;
+    updateDevRequestFields();
+    if (form.dataset.bound) return;
     form.dataset.bound = "true";
     form.addEventListener("submit", event => {
       event.preventDefault();
@@ -2190,35 +2566,46 @@
       const type = String(data.get("type"));
       const improvement = type === "oss" ? homeImprovementDefinition(String(data.get("homeImprovementId") || "")) : null;
       const specialOssAction = type === "oss" ? specialOssActionDefinition(String(data.get("homeImprovementId") || "")) : null;
-      const requestHome = type === "oss" ? managedHomeByName(String(data.get("ossHouseName") || "")) : managedHomeByName(state.houseName);
+      const serviceRequest = type === "improvementService" ? (DEV_CONTRACTORS?.serviceRequests || []).find(item => item.title === String(data.get("serviceRequestTitle") || "")) : null;
+      const requestHome = type === "oss"
+        ? managedHomeByName(String(data.get("ossHouseName") || ""))
+        : type === "improvementService"
+          ? managedHomeByName(String(data.get("improvementHouseName") || ""))
+          : managedHomeByName(state.houseName);
       if (type === "oss" && ((!improvement && !specialOssAction) || !requestHome)) { showToast("Выбери вопрос ОСС и дом."); return; }
       if (specialOssAction && !requestAvailableForHome(requestHome, { devOssActionId: String(data.get("homeImprovementId") || "") })) { showToast("Этот вопрос доступен только на доме с незаваренным мусоропроводом."); return; }
+      if (type === "improvementService" && (!serviceRequest || !requestHome || !serviceRequest.requiredImprovementId || !requestAvailableForHome(requestHome, serviceRequest))) { showToast("Выбери дом с соответствующим установленным улучшением и заявку."); return; }
       const damageCompensation = type === "emergencyDamage" ? Number(data.get("damageCompensation") || 0) : 0;
       const card = {
         id: `dev-${state.turn}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        title: improvement?.name || specialOssAction?.name || String(data.get("title")).trim(),
-        description: improvement?.description || specialOssAction?.description || String(data.get("description")).trim(),
-        category: improvement || specialOssAction ? "ОСС" : String(data.get("category")),
-        type: improvement || specialOssAction ? "ordinary" : type,
-        labor: improvement || specialOssAction ? 0 : Number(data.get("labor")),
+        title: serviceRequest?.title || improvement?.name || specialOssAction?.name || String(data.get("title")).trim(),
+        description: serviceRequest?.description || improvement?.description || specialOssAction?.description || String(data.get("description")).trim(),
+        category: serviceRequest?.category || (improvement || specialOssAction ? "ОСС" : String(data.get("category"))),
+        type: serviceRequest || improvement || specialOssAction ? "ordinary" : type,
+        labor: serviceRequest?.labor ?? (improvement || specialOssAction ? 0 : Number(data.get("labor"))),
         cost: 0,
-        materialCost: type === "paid" || improvement || specialOssAction ? 0 : Math.min(MAX_REQUEST_MATERIAL_UNITS, Math.max(0, Math.floor(Number(data.get("materialCost") || 0)))),
+        materialCost: serviceRequest ? Math.min(MAX_REQUEST_MATERIAL_UNITS, Math.max(0, Math.floor(Number(serviceRequest.materialCost) || 0))) : type === "paid" || improvement || specialOssAction ? 0 : Math.min(MAX_REQUEST_MATERIAL_UNITS, Math.max(0, Math.floor(Number(data.get("materialCost") || 0)))),
         damageCompensation,
         payout: type === "paid" ? Number(data.get("payout") || 0) : 0,
-        icon: improvement || specialOssAction ? "🏘️" : type === "emergencyDamage" ? "⚠" : type === "emergency" ? "ϟ" : type === "paid" ? "₽" : "✎",
+        icon: serviceRequest?.icon || (improvement || specialOssAction ? "🏘️" : type === "emergencyDamage" ? "⚠" : type === "emergency" ? "ϟ" : type === "paid" ? "₽" : "✎"),
         resolved: false,
         cancelled: false,
         receivedTurn: state.turn,
         houseName: requestHome?.name || state.houseName,
         houseAddress: requestHome?.address || state.houseAddress,
-        ...(improvement ? { homeImprovementId: improvement.id } : specialOssAction ? { devOssActionId: String(data.get("homeImprovementId") || "") } : {})
+        ...(serviceRequest ? { requiredImprovementId: serviceRequest.requiredImprovementId, coveredByServiceId: serviceRequest.coveredByServiceId || serviceRequest.requiredImprovementId } : improvement ? { homeImprovementId: improvement.id } : specialOssAction ? { devOssActionId: String(data.get("homeImprovementId") || "") } : {})
       };
       card.cost = improvement || specialOssAction ? 0 : requestMoneyCost(card);
       state.requests.push(card);
       recordHouseRequest(card.houseName, "accepted");
       registerDamageClaim(card);
       countEvent("accepted");
-      addLog(`DEV: добавлена ${improvement || specialOssAction ? `заявка ОСС «${card.title}» для дома «${requestHome.name}»` : `заявка «${card.title}» (${requestTypeLabel(card.type)})`}.`);
+      const requestLog = serviceRequest
+        ? `сервисная заявка «${card.title}» по улучшению «${homeImprovementDefinition(serviceRequest.requiredImprovementId)?.name || serviceRequest.requiredImprovementId}» для дома «${requestHome.name}»`
+        : improvement || specialOssAction
+          ? `заявка ОСС «${card.title}» для дома «${requestHome.name}»`
+          : `заявка «${card.title}» (${requestTypeLabel(card.type)})`;
+      addLog(`DEV: добавлена ${requestLog}.`);
       if (["staffing", "drawing"].includes(state.phase)) state.phase = "resolving";
       saveState(); render(); showToast(`Тестовая заявка добавлена: ${card.title}`);
       form.reset();
@@ -2230,6 +2617,7 @@
     });
     document.getElementById("dev-type").addEventListener("change", updateDevRequestFields);
     document.getElementById("dev-oss-question")?.addEventListener("change", updateDevRequestFields);
+    document.getElementById("dev-improvement-house")?.addEventListener("change", updateDevRequestFields);
     updateDevRequestFields();
   }
 
@@ -2283,6 +2671,21 @@
   }
 
   function bindDevToolForms(panel) {
+    const developerStatusSelect = panel.querySelector("#dev-developer-select");
+    if (developerStatusSelect && !developerStatusSelect.dataset.bound) {
+      developerStatusSelect.dataset.bound = "true";
+      developerStatusSelect.addEventListener("change", () => renderDevDeveloperControls(panel));
+    }
+    const developerConditionSelect = panel.querySelector("#dev-developer-condition");
+    if (developerConditionSelect && !developerConditionSelect.dataset.bound) {
+      developerConditionSelect.dataset.bound = "true";
+      developerConditionSelect.addEventListener("change", () => { const current = developerDefinition(developerStatusSelect?.value) ? developerCondition(developerStatusSelect.value) : "operational"; const apply = panel.querySelector("#dev-developer-condition-apply"); if (apply) apply.disabled = !developerStatusSelect?.value || developerConditionSelect.value === current; });
+    }
+    const developerConditionApply = panel.querySelector("#dev-developer-condition-apply");
+    if (developerConditionApply && !developerConditionApply.dataset.bound) {
+      developerConditionApply.dataset.bound = "true";
+      developerConditionApply.addEventListener("click", () => setDevDeveloperStatus(developerStatusSelect?.value, developerConditionSelect?.value));
+    }
     const addHouseForm = panel.querySelector("#dev-add-house-form");
     if (addHouseForm && !addHouseForm.dataset.bound) {
       addHouseForm.dataset.bound = "true";
@@ -2481,7 +2884,7 @@
     const template = materializeHouse({ name, address, area, age, houseClass }, { clampToClass: true });
     const home = { ...template, managedSinceYear: state.year, tariffPerSquareMeter: currentTariff(), tariffOssResolvedYear: null, debtRecoverable: 0, debtIrrecoverable: 0, collectionStats: { billed: 0, collected: 0, periods: 0 }, lastCollectionRate: null, repairWarranties: {}, warrantyUntilTurn: null, unsafeSinceTurn: null, unsafeSinceYear: null, unsafeReasons: [], removed: false };
     if (!managedHomes().length) {
-      state.houseName = home.name; state.managedSinceYear = home.managedSinceYear; state.houseAddress = home.address; state.primaryArea = home.area; state.houseAge = home.age; state.houseClass = home.houseClass; state.houseEquipment = home.equipment;
+      state.houseName = home.name; state.houseDeveloperId = home.developerId; state.managedSinceYear = home.managedSinceYear; state.houseAddress = home.address; state.primaryArea = home.area; state.houseAge = home.age; state.houseClass = home.houseClass; state.houseEquipment = home.equipment;
       state.baseMaintenance = calculateHouseMaintenance(home.area, home.equipment); state.houseRepairWarranties = {}; state.houseWarrantyUntilTurn = null;
       state.houseRemoved = false; state.houseUnsafeSinceTurn = null; state.houseUnsafeSinceYear = null; state.houseUnsafeReasons = [];
       state.tariffPerSquareMeter = home.tariffPerSquareMeter; state.tariffOssResolvedYear = home.tariffOssResolvedYear;
@@ -2500,7 +2903,7 @@
     const removedAddress = home.address;
     if (home.primary && state.additionalHomes.length) {
       const promoted = state.additionalHomes.shift();
-      state.houseName = promoted.name; state.houseAddress = promoted.address; state.primaryArea = promoted.area; state.houseAge = promoted.age; state.houseClass = promoted.houseClass; state.houseEquipment = houseEquipmentIds(promoted);
+      state.houseName = promoted.name; state.houseDeveloperId = promoted.developerId; state.houseAddress = promoted.address; state.primaryArea = promoted.area; state.houseAge = promoted.age; state.houseClass = promoted.houseClass; state.houseEquipment = houseEquipmentIds(promoted);
       state.baseMaintenance = calculateHouseMaintenance(promoted.area, state.houseEquipment);
       state.houseRepairWarranties = promoted.repairWarranties || {}; state.houseWarrantyUntilTurn = promoted.warrantyUntilTurn;
       state.houseUnsafeSinceTurn = promoted.unsafeSinceTurn; state.houseUnsafeSinceYear = promoted.unsafeSinceYear; state.houseUnsafeReasons = promoted.unsafeReasons || [];
@@ -2589,8 +2992,9 @@
       definition = HOUSE_PROBLEMS[state.problemDeck.pop()];
     }
     if (!definition) return;
-    const problem = { id: `dev-problem-${state.turn}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, category: definition.category, wear: definition.wear, materialPurchased: false, repairProgress: {}, houseName: home.name, houseAddress: home.address };
+    const problem = { id: `dev-problem-${state.turn}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, category: definition.category, wear: definition.wear, materialPurchased: false, repairProgress: {}, developerWarrantyEligible: developerOperational(home) && Number(home.age) < (CONFIG.rules.developerWarrantyAgeYears ?? 5), houseName: home.name, houseAddress: home.address };
     state.houseProblems.push(problem);
+    if (problem.developerWarrantyEligible) rememberDeveloperWarrantyProblems(home.name, [problem]);
     ensureProblemProjects();
     updateHouseSafetyStatus();
     addLog(`DEV: добавлена проблема «${problem.category}», износ ${problem.wear}%, дом «${home.name}» (${home.address}).`);
@@ -2655,41 +3059,63 @@
   function updateDevRequestFields() {
     const type = document.getElementById("dev-type")?.value;
     const isOss = type === "oss";
+    const isImprovementService = type === "improvementService";
     const damageField = document.getElementById("dev-damage-field");
     const payoutField = document.getElementById("dev-payout-field");
     const materialField = document.getElementById("dev-material-field");
     const costHint = document.getElementById("dev-cost-hint");
     const ossField = document.getElementById("dev-oss-question-field");
     const ossHouseField = document.getElementById("dev-oss-house-field");
+    const improvementHouseField = document.getElementById("dev-improvement-house-field");
+    const improvementRequestField = document.getElementById("dev-improvement-request-field");
     const laborRow = document.getElementById("dev-labor-cost-row");
     const titleField = document.getElementById("dev-request-title-field");
     const descriptionField = document.getElementById("dev-request-description-field");
     const categoryField = document.getElementById("dev-request-category-field");
     const ossSelect = document.getElementById("dev-oss-question");
+    const improvementHouseSelect = document.getElementById("dev-improvement-house");
+    const serviceRequestSelect = document.getElementById("dev-improvement-request");
     if (ossSelect) {
       const selected = ossSelect.value;
       ossSelect.innerHTML = `<option value="">Выберите вопрос</option>${(CONFIG.oss?.homeImprovements || []).map(improvement => `<option value="${escapeHtml(improvement.id)}">${escapeHtml(improvement.name)}</option>`).join("")}${Object.entries(CONFIG.oss?.specialActions || {}).map(([id, action]) => `<option value="${escapeHtml(id)}">${escapeHtml(action.name)}</option>`).join("")}${Object.entries(DEV_CONTRACTORS?.ossActions || {}).filter(([id]) => !CONFIG.oss?.specialActions?.[id]).map(([id, action]) => `<option value="${escapeHtml(id)}">${escapeHtml(action.name)}</option>`).join("")}`;
       if ((CONFIG.oss?.homeImprovements || []).some(improvement => improvement.id === selected) || specialOssActionDefinition(selected)) ossSelect.value = selected;
     }
+    if (improvementHouseSelect) {
+      const selected = improvementHouseSelect.value || state.houseName;
+      const homes = managedHomes();
+      improvementHouseSelect.innerHTML = homes.map(home => `<option value="${escapeHtml(home.name)}">${escapeHtml(home.address || home.name)}</option>`).join("") || '<option value="">Домов нет</option>';
+      if (homes.some(home => home.name === selected)) improvementHouseSelect.value = selected;
+    }
+    if (serviceRequestSelect) {
+      const selected = serviceRequestSelect.value;
+      const home = managedHomeByName(improvementHouseSelect?.value || "");
+      const requests = (DEV_CONTRACTORS?.serviceRequests || []).filter(item => item.requiredImprovementId && requestAvailableForHome(home, item));
+      serviceRequestSelect.innerHTML = `<option value="">${requests.length ? "Выберите заявку" : "Для этого дома нет заявок по улучшениям"}</option>${requests.map(item => `<option value="${escapeHtml(item.title)}">${escapeHtml(homeImprovementDefinition(item.requiredImprovementId)?.name || "Улучшение")} · ${escapeHtml(item.title)}</option>`).join("")}`;
+      if (requests.some(item => item.title === selected)) serviceRequestSelect.value = selected;
+    }
     if (damageField) damageField.hidden = type !== "emergencyDamage";
     if (payoutField) payoutField.hidden = type !== "paid";
-    if (materialField) materialField.hidden = type === "paid" || isOss;
+    if (materialField) materialField.hidden = type === "paid" || isOss || isImprovementService;
     if (ossField) ossField.hidden = !isOss;
     if (ossHouseField) ossHouseField.hidden = !isOss;
-    if (laborRow) laborRow.hidden = isOss;
-    if (titleField) titleField.hidden = isOss;
-    if (descriptionField) descriptionField.hidden = isOss;
-    if (categoryField) categoryField.hidden = isOss;
+    if (improvementHouseField) improvementHouseField.hidden = !isImprovementService;
+    if (improvementRequestField) improvementRequestField.hidden = !isImprovementService;
+    if (laborRow) laborRow.hidden = isOss || isImprovementService;
+    if (titleField) titleField.hidden = isOss || isImprovementService;
+    if (descriptionField) descriptionField.hidden = isOss || isImprovementService;
+    if (categoryField) categoryField.hidden = isOss || isImprovementService;
     if (ossSelect) ossSelect.required = isOss;
+    if (improvementHouseSelect) improvementHouseSelect.required = isImprovementService;
+    if (serviceRequestSelect) serviceRequestSelect.required = isImprovementService;
     const titleInput = document.querySelector('#dev-request-form [name="title"]');
-    if (titleInput) titleInput.required = !isOss;
+    if (titleInput) titleInput.required = !isOss && !isImprovementService;
     const improvement = isOss ? homeImprovementDefinition(ossSelect?.value) : null;
     if (improvement) {
       const descriptionInput = document.querySelector('#dev-request-form [name="description"]');
       if (titleInput) titleInput.value = improvement.name;
       if (descriptionInput) descriptionInput.value = improvement.description;
     }
-    if (costHint) costHint.textContent = type === "paid" ? `Цена подрядчика: трудозатраты × ставка категории + ${money(CONFIG.economy.contractorMarkup)} ₽ за выезд; материалы не нужны` : `Цена подрядчика: трудозатраты × ставка категории + выезд; материалы отдельно`;
+    if (costHint) costHint.textContent = isImprovementService ? "Параметры заявки загружаются из шаблона улучшения" : type === "paid" ? `Цена подрядчика: трудозатраты × ставка категории + ${money(CONFIG.economy.contractorMarkup)} ₽ за выезд; материалы не нужны` : "Цена подрядчика: трудозатраты × ставка категории + выезд; материалы отдельно";
   }
 
   function renderMarket() {
@@ -2841,12 +3267,18 @@
       return { paid: Boolean(claim.paid), writtenOff: Boolean(claim.writtenOff), html };
     });
     const courtRows = state.legalCases.map(caseFile => {
-      const status = caseFile.status === "won" ? "Иск выигран · дом остаётся" : caseFile.status === "lost" ? "Иск проигран" : `В суде · осталось ${Math.max(0, caseFile.deadlineTurn - state.turn)} ходов`;
+      const developerCase = caseFile.caseType === "developerWarranty";
+      const developerMetrics = developerCase ? developerWarrantyHouseMetrics(caseFile.houseName) : null;
       const resolved = caseFile.status !== "trial";
+      const status = developerCase
+        ? caseFile.status === "won" ? "Иск выигран · расходы возмещены" : caseFile.status === "lost" ? "Иск проигран" : `В суде · осталось ${Math.max(1, caseFile.deadlineTurn - state.turn + 1)} ход(а/ов)`
+        : caseFile.status === "won" ? "Иск выигран · дом остаётся" : caseFile.status === "lost" ? "Иск проигран" : `В суде · осталось ${Math.max(0, caseFile.deadlineTurn - state.turn)} ходов`;
       const filedDate = caseFile.filedTurn === undefined ? "Дата не указана" : courtDateLabel(caseFile.filedTurn, caseFile.filedYear, caseFile.filedSeasonIndex, caseFile.filedSeasonTurnIndex);
       const resolvedDate = resolved ? (caseFile.resolvedTurn === undefined ? "Дата не указана" : courtDateLabel(caseFile.resolvedTurn, caseFile.resolvedYear, caseFile.resolvedSeasonIndex, caseFile.resolvedSeasonTurnIndex)) : "";
       const dateInfo = resolved ? `Начало: ${filedDate} · Окончание: ${resolvedDate}` : `Начало: ${filedDate}`;
-      const html = `<article class="penalty-row penalty-court-case ${resolved ? "penalty-court-completed" : ""}"><div class="penalty-icon">§</div><div class="penalty-info"><strong>Суд по спору о доме · ${escapeHtml(caseFile.houseName)}</strong><span>Адрес: ${escapeHtml(caseFile.houseAddress)} · спор из-за подделки подписей</span><span>${dateInfo}</span></div><b class="penalty-amount">—</b><span class="penalty-status">${status}</span></article>`;
+      const title = developerCase ? `Суд с застройщиком · ${developerDefinition(caseFile.developerId)?.name || "застройщик"}` : `Суд по спору о доме · ${caseFile.houseName}`;
+      const detail = developerCase ? `Адрес: ${escapeHtml(caseFile.houseAddress)} · выявлено за гарантийный срок: ${developerMetrics.detected} · решено игроком: ${developerMetrics.playerResolved} · затрачено игроком: ${money(developerMetrics.spent)} ₽${caseFile.reimbursementAmount ? ` · возмещение ${money(caseFile.reimbursementAmount)} ₽` : ""}` : `Адрес: ${escapeHtml(caseFile.houseAddress)} · спор из-за подделки подписей`;
+      const html = `<article class="penalty-row penalty-court-case ${resolved ? "penalty-court-completed" : ""}"><div class="penalty-icon">§</div><div class="penalty-info"><strong>${escapeHtml(title)}</strong><span>${detail}</span><span>${dateInfo}</span></div><b class="penalty-amount">${developerCase && caseFile.status === "won" ? `+${money(caseFile.reimbursementAmount || 0)} ₽` : "—"}</b><span class="penalty-status">${status}</span></article>`;
       return { active: !resolved, completed: resolved, resolvedTurn: Number.isInteger(caseFile.resolvedTurn) ? caseFile.resolvedTurn : -1, paid: false, writtenOff: false, html };
     });
     const allRows = [...fines, ...compensations, ...courtRows.filter(row => row.active)];
@@ -2911,9 +3343,10 @@
     ];
     const lawyers = activeLawyers();
     const engineers = activeEmployees().filter(employee => employee.role === "engineer" && !state.engineerMaterialsUsed.includes(employee.id));
+    const developerFilingHomes = developerWarrantyFilingCandidates();
     const lawyerBlocks = lawyers.map((lawyer, number) => {
       const done = state.lawyerActionsUsed.includes(lawyer.id);
-      if (done || !lawyerHasAvailableTask(lawyer)) return "";
+      if (done || (!lawyerHasAvailableTask(lawyer) && !developerFilingHomes.length)) return "";
       const debtLimit = lawyerDebtLimit(lawyer);
       const reductionRange = lawyerReductionRange(lawyer);
       const debt = state.houseDebtRecoverable > 0 ? `<article class="legal-option"><div><strong>Взыскать долг с дома · ЮС ${lawyer.legalStrength}</strong><span>До ${money(Math.min(debtLimit, state.houseDebtRecoverable))} ₽ · взыскиваемый долг ${money(state.houseDebtRecoverable)} ₽</span></div><button type="button" class="legal-action-button" data-lawyer="debt" data-lawyer-id="${escapeHtml(lawyer.id)}" ${done ? "disabled" : ""}>Взыскать</button></article>` : "";
@@ -2926,7 +3359,27 @@
         const delayButton = claim.lastDelayTurn === state.turn ? "" : `<button type="button" class="legal-action-button" data-lawyer-delay="${escapeHtml(claim.id)}" data-lawyer-id="${escapeHtml(lawyer.id)}">Отложить</button>`;
         return `<article class="legal-option"><div><strong>Компенсация · ${escapeHtml(claim.title)}</strong><span>ЮС ${lawyer.legalStrength} · сумма ${money(claim.amount)} ₽ · снижение ${reductionRange[0]}–${reductionRange[1]}% с вероятностью ${Math.round(CONFIG.rules.lawyerReductionSuccessChance * 100)}% · перенос ${Math.round(chance * 100)}% · переносы: ${claim.delayCount}</span></div><div class="legal-actions-inline">${contestButton}${delayButton}</div></article>`;
       }).join("");
-      const forgedCases = state.legalCases.filter(caseFile => caseFile.status === "trial" && (caseFile.lastWinAttemptTurn !== state.turn || caseFile.lastDelayTurn !== state.turn)).map(caseFile => {
+      const developerFilingFee = Number(CONFIG.rules.warrantyCourtFee) || 50;
+      const developerFilingShortage = Math.max(0, developerFilingFee - state.capital);
+      const developerFilingActions = developerFilingHomes.map(home => {
+        const repairEntries = developerWarrantyCostEntries(home, true);
+        const recoveryBasis = developerWarrantyRecoveryBasis(repairEntries);
+        return `<article class="legal-option"><div><strong>Судиться с застройщиком · ${escapeHtml(home.address)}</strong><span>${escapeHtml(developerDefinition(home.developerId)?.name || "Застройщик")} · гарантийных проблем: ${developerWarrantyProblems(home).length} · затраты к возмещению: ${money(recoveryBasis)} ₽ · ЮС ${lawyer.legalStrength} · госпошлина ${money(developerFilingFee)} ₽${developerFilingShortage > 0 ? ` · не хватает ${money(developerFilingShortage)} ₽` : ""}</span></div><button type="button" class="legal-action-button" data-developer-file="${escapeHtml(home.name)}" data-lawyer-id="${escapeHtml(lawyer.id)}">Подать иск</button></article>`;
+      }).join("");
+      const developerCases = state.legalCases.filter(caseFile => caseFile.caseType === "developerWarranty" && caseFile.status === "trial" && (!caseFile.winAttemptsByTurn?.[state.turn]?.includes(lawyer.id) || !caseFile.delayAttemptsByTurn?.[state.turn]?.includes(lawyer.id))).map(caseFile => {
+        const developerMetrics = developerWarrantyHouseMetrics(caseFile.houseName);
+        const strengthIndex = Math.max(1, Math.min(3, lawyer.legalStrength || 1)) - 1;
+        const chanceDrop = CONFIG.rules.compensationDelayChanceDropByLegalStrength?.[strengthIndex] ?? [0.3, 0.2, 0.1][strengthIndex];
+      const delayAttempts = Number(caseFile.delayAttempts) || 0;
+      const delayChance = Math.max(0, (CONFIG.rules.badGameDelayBaseChance ?? 0.9) - delayAttempts * chanceDrop);
+        const winChance = CONFIG.rules.developerWarrantyWinChanceByLegalStrength?.[strengthIndex] ?? [0.3, 0.5, 0.6][strengthIndex];
+        const winUsed = Boolean(caseFile.winAttemptsByTurn?.[state.turn]?.includes(lawyer.id));
+        const delayUsed = Boolean(caseFile.delayAttemptsByTurn?.[state.turn]?.includes(lawyer.id));
+        const win = winUsed ? "" : `<button type="button" class="legal-action-button" data-developer-win="${escapeHtml(caseFile.id)}" data-lawyer-id="${escapeHtml(lawyer.id)}">Попробовать выиграть · ${Math.round(winChance * 100)}%</button>`;
+        const delay = delayUsed ? "" : `<button type="button" class="legal-action-button" data-developer-delay="${escapeHtml(caseFile.id)}" data-lawyer-id="${escapeHtml(lawyer.id)}">Отложить · ${Math.round(delayChance * 100)}%</button>`;
+        return `<article class="legal-option"><div><strong>Суд с застройщиком · ${escapeHtml(caseFile.houseAddress)}</strong><span>${escapeHtml(developerDefinition(caseFile.developerId)?.name || "Застройщик")} · выявлено за гарантийный срок: ${developerMetrics.detected} · решено игроком: ${developerMetrics.playerResolved} · затрачено: ${money(developerMetrics.spent)} ₽ · осталось ${Math.max(1, caseFile.deadlineTurn - state.turn + 1)} ход(а/ов) · переносы ${caseFile.delayCount} · попыток переноса ${delayAttempts}</span></div><div class="legal-actions-inline">${win}${delay}</div></article>`;
+      }).join("");
+      const forgedCases = state.legalCases.filter(caseFile => caseFile.caseType !== "developerWarranty" && caseFile.status === "trial" && (caseFile.lastWinAttemptTurn !== state.turn || caseFile.lastDelayTurn !== state.turn)).map(caseFile => {
         const strengthIndex = Math.max(1, Math.min(3, lawyer.legalStrength || 1)) - 1;
         const chanceDrop = CONFIG.rules.compensationDelayChanceDropByLegalStrength?.[strengthIndex] ?? [0.3, 0.2, 0.1][strengthIndex];
         const delayChance = Math.max(0, (CONFIG.rules.badGameDelayBaseChance ?? 0.9) - caseFile.delayCount * chanceDrop);
@@ -2935,7 +3388,7 @@
         const delay = caseFile.lastDelayTurn === state.turn ? "" : `<button type="button" class="legal-action-button" data-fraud-delay="${escapeHtml(caseFile.id)}" data-lawyer-id="${escapeHtml(lawyer.id)}">Отложить · ${Math.round(delayChance * 100)}%</button>`;
         return `<article class="legal-option"><div><strong>Спор о доме «${escapeHtml(caseFile.houseName)}»</strong><span>${escapeHtml(caseFile.houseAddress)} · ЮС ${lawyer.legalStrength} · срок до 1 года · переносы: ${caseFile.delayCount}</span></div><div class="legal-case-actions">${win}${delay}</div></article>`;
       }).join("");
-      return `<section class="lawyer-task"><h3>${escapeHtml(ROLES[lawyer.role].name)} ${number + 1} · выбери одну задачу</h3>${debt}${claims}${courtClaims}${forgedCases}</section>`;
+      return `<section class="lawyer-task"><h3>${escapeHtml(ROLES[lawyer.role].name)} ${number + 1} · выбери одну задачу</h3>${developerFilingActions}${developerCases}${debt}${claims}${courtClaims}${forgedCases}</section>`;
     }).join("");
     const engineerBlocks = engineers.map(engineer => {
       const used = state.engineerMaterialsUsed.includes(engineer.id);
@@ -2944,10 +3397,23 @@
       const price = amount * materialUnitCost(true);
       return `<article class="legal-option engineer-material-option"><div><strong>Инженер ${escapeHtml(engineer.name)} · закупить материалы</strong><span>До ${maxUnits} ед. по себестоимости · ${money(materialUnitCost(true))} ₽/ед. · запас сейчас ${quantity(state.materialStock)} ед.</span></div><label class="engineer-quantity-label">Количество: <output data-engineer-units>${amount}</output> ед.<input type="range" min="1" max="${maxUnits}" step="1" value="${amount}" data-engineer-quantity aria-label="Количество закупаемого материала"></label><button type="button" class="legal-action-button" data-engineer-buy="${escapeHtml(engineer.id)}" ${used || state.capital < price ? "disabled" : ""}>Купить</button><strong class="engineer-total-cost" data-engineer-total>Итого: ${money(price)} ₽</strong></article>`;
     }).join("");
-    elements.legalPanel.innerHTML = `${lawyers.some(lawyer => !state.lawyerActionsUsed.includes(lawyer.id) && lawyerHasAvailableTask(lawyer)) ? `<div class="legal-heading"><div><p class="section-label">ЗАДАЧИ ЮРИСТАМ</p><h2>Одно поручение на каждого юриста</h2></div><span class="legal-mark">§</span></div><p class="legal-copy">Штрафы можно только оспорить. По компенсации в суде юрист может оспорить сумму или один раз за ход попытаться отложить заседание. Одно обязательство можно оспорить только один раз.</p><div class="legal-options">${lawyerBlocks}</div>` : ""}${engineers.length ? `<div class="legal-heading engineer-material-heading"><div><p class="section-label">ДЕЙСТВИЕ ИНЖЕНЕРА</p><h2>Закупить материалы по себестоимости</h2></div><span class="legal-mark">⚙</span></div><div class="legal-options">${engineerBlocks}</div>` : ""}${lawyers.length && lawyersDone() ? '<div class="legal-complete">Если не хочешь назначать поручения специалистам, то переходи к выплате следующему этапу</div>' : ""}`;
+    elements.legalPanel.innerHTML = `${lawyers.some(lawyer => !state.lawyerActionsUsed.includes(lawyer.id) && (lawyerHasAvailableTask(lawyer) || developerFilingHomes.length)) ? `<div class="legal-heading"><div><p class="section-label">ЗАДАЧИ ЮРИСТАМ</p><h2>Одно поручение на каждого юриста</h2></div><span class="legal-mark">§</span></div><p class="legal-copy">Юрист может подать иск к застройщику по проблемам с действующей гарантией, а также выполнять другие поручения. По компенсации в суде он может оспорить сумму или попытаться отложить заседание.</p><div class="legal-options">${lawyerBlocks}</div>` : ""}${engineers.length ? `<div class="legal-heading engineer-material-heading"><div><p class="section-label">ДЕЙСТВИЕ ИНЖЕНЕРА</p><h2>Закупить материалы по себестоимости</h2></div><span class="legal-mark">⚙</span></div><div class="legal-options">${engineerBlocks}</div>` : ""}${lawyers.length && lawyersDone() ? '<div class="legal-complete">Если не хочешь назначать поручения специалистам, то переходи к выплате следующему этапу</div>' : ""}`;
+    elements.legalPanel.querySelectorAll("[data-developer-file]").forEach(button => button.addEventListener("click", () => {
+      const homeName = button.dataset.developerFile;
+      const lawyerId = button.dataset.lawyerId;
+      if (!homeName || !lawyerId) { showToast("Не удалось определить дом или юриста для иска."); return; }
+      try {
+        fileDeveloperWarrantyCase(homeName, lawyerId);
+      } catch (error) {
+        reportRuntimeError("подача иска к застройщику", error);
+      }
+    }));
     elements.legalPanel.querySelectorAll('[data-lawyer="debt"]').forEach(button => button.addEventListener("click", () => collectHouseDebt(button.dataset.lawyerId)));
     elements.legalPanel.querySelectorAll('[data-lawyer="reduce"]').forEach(button => button.addEventListener("click", () => reduceLiability(button.dataset.targetType, button.dataset.targetId, button.dataset.lawyerId)));
     elements.legalPanel.querySelectorAll("[data-lawyer-delay]").forEach(button => button.addEventListener("click", () => postponeCompensationCase(button.dataset.lawyerDelay, button.dataset.lawyerId)));
+
+    elements.legalPanel.querySelectorAll("[data-developer-win]").forEach(button => button.addEventListener("click", () => tryWinDeveloperWarrantyCase(button.dataset.developerWin, button.dataset.lawyerId)));
+    elements.legalPanel.querySelectorAll("[data-developer-delay]").forEach(button => button.addEventListener("click", () => postponeDeveloperWarrantyCase(button.dataset.developerDelay, button.dataset.lawyerId)));
     elements.legalPanel.querySelectorAll("[data-fraud-win]").forEach(button => button.addEventListener("click", () => tryWinForgedHouseCase(button.dataset.fraudWin, button.dataset.lawyerId)));
     elements.legalPanel.querySelectorAll("[data-fraud-delay]").forEach(button => button.addEventListener("click", () => postponeForgedHouseCase(button.dataset.fraudDelay, button.dataset.lawyerId)));
     elements.legalPanel.querySelectorAll("[data-engineer-quantity]").forEach(input => input.addEventListener("input", () => {
@@ -2972,7 +3438,6 @@
     if (!changeCapital(-cost, "закупка материалов инженером")) return;
     state.materialStock += units;
     state.engineerMaterialsUsed.push(engineerId);
-    state.seasonFinancials.materials += cost;
     addLog(`Инженер ${engineer.name} закупил ${quantity(units)} ед. материалов по себестоимости ${money(unitCost)} ₽/ед. Запас: ${quantity(state.materialStock)} ед.; расход: ${money(cost)} ₽.`);
     saveState(); render(); showToast(`Инженер закупил ${quantity(units)} ед. материалов.`);
   }
@@ -3109,14 +3574,14 @@
       const materialCost = requestMaterialPurchaseCost(card);
       const materialShortageUnits = materialShortage(materialUnits);
       const houseAddress = card.houseAddress || managedHomeByName(card.houseName)?.address || "Адрес не указан";
-      if (card.cancelled) return `<article class="request-card request-cancelled"><div class="request-icon">×</div><div class="request-info"><div class="request-meta"><span>${escapeHtml(houseAddress)}</span><span>${escapeHtml(card.category)}</span><span class="request-type-badge type-${card.type}">${card.devOssActionId ? "ОСС · инженерное оборудование" : card.homeImprovementId ? "ОСС · улучшение" : requestAttributeLabel(card.type)}</span><span class="labor-badge">${card.homeImprovementId || card.devOssActionId ? "Голосование собственников" : card.labor ? `${card.labor} трудозатрат` : "Только материалы"}</span><span class="cancelled-label">ОТМЕНЕНА</span></div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.description)}</p></div><div class="request-cost request-cancelled-status"><span>Отменена</span><span class="cancelled-x">×</span></div></article>`;
+      if (card.cancelled) return `<article class="request-card request-cancelled"><div class="request-icon">×</div><div class="request-info"><div class="request-meta"><span>${escapeHtml(houseAddress)}</span><span>${escapeHtml(requestSubjectLabel(card))}</span><span class="request-type-badge type-${card.type}">${card.devOssActionId ? "ОСС · инженерное оборудование" : card.homeImprovementId ? "ОСС · улучшение" : requestAttributeLabel(card.type)}</span><span class="labor-badge">${card.homeImprovementId || card.devOssActionId ? "Голосование собственников" : card.labor ? `${card.labor} трудозатрат` : "Только материалы"}</span><span class="cancelled-label">ОТМЕНЕНА</span></div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.description)}</p></div><div class="request-cost request-cancelled-status"><span>Отменена</span><span class="cancelled-x">×</span></div></article>`;
       if (card.devOssActionId) {
         const action = specialOssActionDefinition(card.devOssActionId);
         const home = managedHomeByName(card.houseName);
         const available = requestAvailableForHome(home, card);
         const status = card.resolved ? `<div class="request-complete-status"><span>${card.ossAccepted ? "Принято по ОСС" : "ОСС не набрало кворум"}</span><span class="${card.ossAccepted ? "done-check" : "cancelled-x"}">${card.ossAccepted ? "✓" : "×"}</span></div>` : "";
         const actions = !card.resolved ? `<div class="request-actions"><button type="button" class="solve-button improvement-oss-button" data-special-oss="${index}" ${state.phase !== "resolving" || !available ? "disabled" : ""}>${available ? "Провести ОСС" : "Оборудование уже выведено из эксплуатации"}</button><button type="button" class="request-cancel-button" data-index="${index}" ${state.phase !== "resolving" ? "disabled" : ""}>Отменить</button></div>` : "";
-        return `<article class="request-card improvement-request-card ${card.resolved ? "resolved" : ""}" data-request-card-id="${escapeHtml(card.id)}"><div class="request-icon">🏘️</div><div class="request-info"><div class="request-meta"><div class="request-meta-line"><span class="request-house-address">${escapeHtml(houseAddress)}</span><span class="request-type-badge type-ordinary">ОСС · инженерное оборудование</span></div><div class="request-meta-line"><span class="request-category">Вопрос собственников</span><span class="labor-badge">Материалы не требуются</span></div></div><h3>${escapeHtml(action?.name || card.title)}</h3><p>${escapeHtml(action?.description || card.description)}</p></div><div class="request-cost">${status}${actions}</div></article>`;
+        return `<article class="request-card improvement-request-card ${card.resolved ? "resolved" : ""}" data-request-card-id="${escapeHtml(card.id)}"><div class="request-icon">🏘️</div><div class="request-info"><div class="request-meta"><div class="request-meta-line"><span class="request-house-address">${escapeHtml(houseAddress)}</span><span class="request-type-badge type-ordinary">ОСС · инженерное оборудование</span></div><div class="request-meta-line"><span class="request-category">${escapeHtml(requestSubjectLabel(card))}</span><span class="labor-badge">Материалы не требуются</span></div></div><h3>${escapeHtml(action?.name || card.title)}</h3><p>${escapeHtml(action?.description || card.description)}</p></div><div class="request-cost">${status}${actions}</div></article>`;
       }
       if (card.homeImprovementId) {
         const improvement = homeImprovementDefinition(card.homeImprovementId);
@@ -3126,7 +3591,7 @@
         const limitReached = ownedCount >= homeImprovementLimit(improvement);
         const status = card.resolved ? `<div class="request-complete-status"><span>${card.ossAccepted ? "Принято по ОСС" : "ОСС не набрало кворум"}</span><span class="done-check">${card.ossAccepted ? "✓" : "×"}</span></div>` : "";
         const actions = !card.resolved ? `<div class="request-actions"><button type="button" class="solve-button improvement-oss-button" data-improvement-oss="${index}" ${state.phase !== "resolving" || limitReached ? "disabled" : ""}>${limitReached ? "Предел улучшения достигнут" : "Провести ОСС"}</button><button type="button" class="request-cancel-button" data-index="${index}" ${state.phase !== "resolving" ? "disabled" : ""}>Отменить</button></div>` : "";
-        return `<article class="request-card improvement-request-card ${card.resolved ? "resolved" : ""}" data-request-card-id="${escapeHtml(card.id)}"><div class="request-icon">🏘️</div><div class="request-info"><div class="request-meta"><div class="request-meta-line"><span class="request-house-address">${escapeHtml(houseAddress)}</span><span class="request-type-badge type-ordinary">ОСС · улучшение</span></div><div class="request-meta-line"><span class="request-category">Предложение собственников</span><span class="labor-badge">Модификатор вопроса: +${improvement?.questionModifier || 0}</span></div></div><h3>${escapeHtml(improvement?.name || card.title)}</h3><p>${escapeHtml(improvement?.description || card.description)}${owned ? " · Это улучшение уже действует." : ""}</p><p class="request-material-line">${improvement?.classPlus ? `При принятии класс дома повышается на +${improvement.classPlus}, собираемость — на ${improvement.classPlus * 2} п.п.${improvement.maintenanceIncrease ? ` БО увеличится на ${money(improvement.maintenanceIncrease)} ₽ / ход.` : ""}` : improvement?.maintenanceIncrease ? `БО при принятии: +${money(improvement.maintenanceIncrease)} ₽ / ход.` : `При принятии: ${homeImprovementEffectText(improvement)}.`}</p></div><div class="request-cost">${status}${actions}</div></article>`;
+        return `<article class="request-card improvement-request-card ${card.resolved ? "resolved" : ""}" data-request-card-id="${escapeHtml(card.id)}"><div class="request-icon">🏘️</div><div class="request-info"><div class="request-meta"><div class="request-meta-line"><span class="request-house-address">${escapeHtml(houseAddress)}</span><span class="request-type-badge type-ordinary">ОСС · улучшение</span></div><div class="request-meta-line"><span class="request-category">${escapeHtml(requestSubjectLabel(card))}</span><span class="labor-badge">Модификатор вопроса: +${improvement?.questionModifier || 0}</span></div></div><h3>${escapeHtml(improvement?.name || card.title)}</h3><p>${escapeHtml(improvement?.description || card.description)}${owned ? " · Это улучшение уже действует." : ""}</p><p class="request-material-line">${improvement?.classPlus ? `При принятии класс дома повышается на +${improvement.classPlus}, собираемость — на ${improvement.classPlus * 2} п.п.${improvement.maintenanceIncrease ? ` БО увеличится на ${money(improvement.maintenanceIncrease)} ₽ / ход.` : ""}` : improvement?.maintenanceIncrease ? `БО при принятии: +${money(improvement.maintenanceIncrease)} ₽ / ход.` : `При принятии: ${homeImprovementEffectText(improvement)}.`}</p></div><div class="request-cost">${status}${actions}</div></article>`;
       }
       const workers = card.labor > 0 ? activeEmployees().filter(employee => employee.role && ROLES[employee.role].category === card.category) : [];
       const isCarried = card.receivedTurn !== state.turn;
@@ -3311,7 +3776,7 @@
     state.homeImprovements = {};
     state.houseContractors = {}; state.sealedGarbageChutes = {};
     state.area = newHouse.area;
-    state.houseName = newHouse.name;
+    state.houseName = newHouse.name; state.houseDeveloperId = newHouse.developerId;
     state.houseClass = newHouse.houseClass;
     state.houseEquipment = houseEquipmentIds(newHouse);
     state.houseAddress = newHouse.address;
@@ -3454,8 +3919,9 @@
         }
         const warranties = home.primary ? state.houseRepairWarranties : home.repairWarranties;
         const coveredByRepair = Number.isInteger(warranties?.[problemCard.category]?.expiresTurn) && warranties[problemCard.category].expiresTurn >= state.turn;
-        const problem = { id: `problem-${state.turn}-${index}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, category: problemCard.category, wear: problemCard.wear, materialPurchased: false, repairProgress: {}, warrantyEligible: home.age < (CONFIG.rules.warrantyAgeYears ?? 3) || (home.warrantyUntilTurn || -1) >= state.turn || coveredByRepair, houseName: home.name, houseAddress: home.address };
+        const problem = { id: `problem-${state.turn}-${index}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, category: problemCard.category, wear: problemCard.wear, materialPurchased: false, repairProgress: {}, warrantyEligible: coveredByRepair, developerWarrantyEligible: developerOperational(home) && (home.age < (CONFIG.rules.developerWarrantyAgeYears ?? 5)), houseName: home.name, houseAddress: home.address };
         state.houseProblems.push(problem);
+        if (problem.developerWarrantyEligible) rememberDeveloperWarrantyProblems(home.name, [problem]);
         totalFound++;
         inspectionLog.push(`${home.address}: выявлена проблема «${problem.category}», износ ${problem.wear}%.`);
       }
@@ -3517,6 +3983,7 @@
     applyStaffingChanges();
     if (state.phase === "bankruptcy") { saveState(); render(); return; }
     state.phase = CONFIG.rules.inspectionSeasonIndices.includes(state.seasonIndex) && state.seasonTurnIndex === 0 ? "inspection" : state.houseProblems.length ? "problems" : "drawing";
+    checkDeveloperBankruptcies();
     state.market = makeMarket(state.employees);
     addLog(`Началась игра: УК «${companyName}» открыла ${SEASONS[state.seasonIndex]} (длительность ${state.seasonDuration} хода) с командой из ${state.employees.length} сотрудников${state.badGameMode ? " в режиме «Плохая игра»" : ""}.`);
     saveState(); render(); showToast(`УК «${companyName}» готова к первому сезону.`);
@@ -3727,7 +4194,8 @@
         checkBankruptcy();
       }
     });
-    state.legalCases.filter(caseFile => caseFile.status === "trial" && state.turn >= caseFile.deadlineTurn).forEach(caseFile => resolveForgedHouseCase(caseFile, false, seasonLog));
+    state.legalCases.filter(caseFile => caseFile.caseType !== "developerWarranty" && caseFile.status === "trial" && state.turn >= caseFile.deadlineTurn).forEach(caseFile => resolveForgedHouseCase(caseFile, false, seasonLog));
+    state.legalCases.filter(caseFile => caseFile.caseType === "developerWarranty" && caseFile.status === "trial" && state.turn > caseFile.deadlineTurn).forEach(caseFile => resolveDeveloperWarrantyCourt(caseFile, false, seasonLog));
   }
 
   function acceptRequests() {
@@ -3999,6 +4467,7 @@
     if (!(["drawing", "problems"].includes(state.phase)) || state.ossVoteUsedCategories.includes(voteKey)) return;
     const home = managedHomeByName(houseName);
     if (!home) return;
+    if (Number(home.age) <= 5) { showToast("ОСС на капитальный ремонт доступно только для домов старше 5 лет."); return; }
     const categoryProblems = state.houseProblems.filter(problem => problem.category === category && problem.houseName === houseName);
     const wear = categoryProblems.reduce((sum, problem) => sum + problem.wear, 0);
     if (!categoryProblems.length || wear < (CONFIG.oss?.capitalRepairWearThresholdPercent ?? 60)) return;
@@ -4027,34 +4496,147 @@
     saveState(); render(); showToast(vote.success ? `Капитальный ремонт «${category}» принят без затрат.` : "ОСС не набрало кворум.");
   }
 
+  function fileDeveloperWarrantyCase(houseName, lawyerId) {
+    if (state.phase !== "legal") { showToast("Подать иск можно на этапе «Задачи специалистам»."); return; }
+    if (state.lawyerActionsUsed.includes(lawyerId)) { showToast("Этот юрист уже выполнил поручение в этом ходу."); return; }
+    const lawyer = activeLawyers().find(employee => employee.id === lawyerId);
+    const home = managedHomeByName(houseName);
+    const problems = developerWarrantyProblems(home);
+    const repairEntries = developerWarrantyCostEntries(home, true);
+    if (!lawyer) { showToast("Юрист не найден в штате."); return; }
+    if (!home) { showToast("Дом больше не находится в управлении."); return; }
+    if (!problems.length && !repairEntries.length) { showToast("Нет действующих гарантийных проблем или незаявленных расходов на их ремонт."); return; }
+    if (developerCondition(home.developerId) === "liquidated") { showToast("Застройщик ликвидирован: подать иск нельзя."); return; }
+    if (activeDeveloperWarrantyCase(houseName)) { showToast("По этому дому уже идёт суд с застройщиком."); return; }
+    const fee = Number(CONFIG.rules.warrantyCourtFee) || 50;
+    if (state.capital < fee) { showToast(`Для подачи иска нужна госпошлина ${money(fee)} ₽.`); return; }
+    if (!changeCapital(-fee, "госпошлина по иску к застройщику")) { showToast("Не удалось списать госпошлину. Иск не создан."); return; }
+    state.seasonFinancials.problemRepairs += fee;
+    recordHouseFinancial(home.name, "problemRepairs", fee);
+
+    const problemIds = [...new Set([...problems.map(problem => problem.id), ...repairEntries.flatMap(entry => entry.problemIds || [])])];
+    const costLedgerKeys = repairEntries.map(item => item.key);
+    const caseFile = { id: `developer-warranty-${state.turn}-${Date.now()}`, caseType: "developerWarranty", developerId: home.developerId, houseName: home.name, houseAddress: home.address, problemIds, costLedgerKeys, badGameModeAtFiling: Boolean(state.badGameMode), filingFee: fee, status: "trial", filedTurn: state.turn, filedYear: state.year, filedSeasonIndex: state.seasonIndex, filedSeasonTurnIndex: state.seasonTurnIndex, deadlineTurn: state.turn + Math.max(1, Number(CONFIG.rules.developerWarrantyCourtTurns) || 4) - 1, delayCount: 0, delayAttempts: 0, lastWinAttemptTurn: null, lastDelayTurn: null, filingLawyerId: lawyer.id, filingLegalStrength: lawyer.legalStrength || 1 };
+    state.legalCases.push(caseFile);
+    repairEntries.forEach(entry => { entry.claimCaseId = caseFile.id; });
+    markLawyerDone(lawyerId);
+    addLog(`Юрист ${lawyer.name} (ЮС ${caseFile.filingLegalStrength}) подал иск к застройщику ${developerDefinition(home.developerId)?.name || ""} по адресу «${home.address}». Госпошлина −${money(fee)} ₽. В деле ${problemIds.length} гарантийных проблем; срок суда ${CONFIG.rules.developerWarrantyCourtTurns || 4} хода.`);
+    saveState(); render(); showToast("Иск к застройщику подан. Судебный процесс начался.");
+  }
+
+  function resolveDeveloperWarrantyCourt(caseFile, won, logTarget = null, legalStrength = caseFile?.filingLegalStrength || 1) {
+    if (!caseFile || caseFile.status !== "trial") return false;
+    const condition = developerCondition(caseFile.developerId);
+    if (condition === "liquidated") won = false;
+    caseFile.status = won ? "won" : "lost";
+    caseFile.resolvedTurn = state.turn; caseFile.resolvedYear = state.year; caseFile.resolvedSeasonIndex = state.seasonIndex; caseFile.resolvedSeasonTurnIndex = state.seasonTurnIndex;
+    if (won) {
+      const fee = Number(caseFile.filingFee) || Number(CONFIG.rules.warrantyCourtFee) || 50;
+      changeCapital(fee, "возврат госпошлины по выигранному иску к застройщику");
+      const entries = state.developerRepairCostLedger.filter(item => caseFile.costLedgerKeys?.includes(item.key));
+      const basis = developerWarrantyRecoveryBasis(entries, Boolean(caseFile.badGameModeAtFiling));
+      const reimbursementPercent = Number(CONFIG.rules.developerWarrantyReimbursementPercentByStatus?.[condition]) || 0;
+      const strength = Math.max(1, Math.min(3, Number(legalStrength) || 1));
+      const reimbursement = Math.round(basis * reimbursementPercent * strength / 2 * 100) / 100;
+      caseFile.reimbursementBasis = basis; caseFile.reimbursementPercent = reimbursementPercent; caseFile.decisionLegalStrength = strength; caseFile.reimbursementAmount = reimbursement;
+      if (reimbursement > 0) { changeCapital(reimbursement, "возмещение затрат по суду с застройщиком"); state.seasonFinancials.developerRecovered += reimbursement; recordHouseFinancial(caseFile.houseName, "developerRecovered", reimbursement); }
+      const currentProblemIds = state.houseProblems.filter(problem => (problem.houseName || state.houseName) === caseFile.houseName).map(problem => problem.id);
+      const allCaseProblemIds = [...new Set([...(caseFile.problemIds || []), ...currentProblemIds])];
+      const result = resolveProblemsByDeveloper(caseFile.houseName, allCaseProblemIds, "суд с застройщиком", logTarget);
+      const message = `Суд с застройщиком ${developerDefinition(caseFile.developerId)?.name || ""} выигран. Госпошлина ${money(fee)} ₽ возвращена. Устранено проблем на момент решения суда: ${result.count}. Возмещение: база расходов ${money(basis)} ₽ × ${Math.round(reimbursementPercent * 100)}% × ЮС ${strength}/2 = ${money(reimbursement)} ₽ (состояние: ${developerConditionLabel(condition)}).`;
+      if (Array.isArray(logTarget)) logTarget.push(message); else addLog(message);
+    } else {
+      const message = `Суд с застройщиком ${developerDefinition(caseFile.developerId)?.name || ""} по адресу «${caseFile.houseAddress}» проигран${condition === "liquidated" ? ": застройщик ликвидирован, взыскание невозможно" : ` после ${caseFile.delayCount} переносов`}. Возмещение не выплачивается.`;
+      if (Array.isArray(logTarget)) logTarget.push(message); else addLog(message);
+    }
+    return true;
+  }
+
+  function tryWinDeveloperWarrantyCase(caseId, lawyerId) {
+    if (state.phase !== "legal" || state.lawyerActionsUsed.includes(lawyerId)) return;
+    const lawyer = activeLawyers().find(employee => employee.id === lawyerId);
+    const caseFile = state.legalCases.find(item => item.id === caseId && item.caseType === "developerWarranty" && item.status === "trial" && !item.winAttemptsByTurn?.[state.turn]?.includes(lawyerId));
+    if (!lawyer || !caseFile) return;
+    const strength = Math.max(1, Math.min(3, lawyer.legalStrength || 1));
+    const chance = CONFIG.rules.developerWarrantyWinChanceByLegalStrength?.[strength - 1] ?? [0.3, 0.5, 0.6][strength - 1];
+    caseFile.winAttemptsByTurn ||= {}; caseFile.winAttemptsByTurn[state.turn] ||= []; caseFile.winAttemptsByTurn[state.turn].push(lawyerId);
+    caseFile.lastWinAttemptTurn = state.turn; markLawyerDone(lawyerId);
+    const actionLog = [];
+    const won = checkChance(`попытка выиграть суд с застройщиком ${developerDefinition(caseFile.developerId)?.name || ""}`, chance, `ЮС ${strength}: ${Math.round(chance * 100)}%`, actionLog);
+    if (won) resolveDeveloperWarrantyCourt(caseFile, true, actionLog, strength);
+    else actionLog.push(`Юрист ${lawyer.name} (ЮС ${strength}) не выиграл суд в этом ходу; дело продолжается.`);
+    addLog(actionLog.join(" "));
+    saveState(); render(); showToast(won ? "Суд с застройщиком выигран." : "Попытка не удалась; можно попробовать в следующем ходу.");
+  }
+
+  function postponeDeveloperWarrantyCase(caseId, lawyerId) {
+    if (state.phase !== "legal" || state.lawyerActionsUsed.includes(lawyerId)) return;
+    const lawyer = activeLawyers().find(employee => employee.id === lawyerId);
+    const caseFile = state.legalCases.find(item => item.id === caseId && item.caseType === "developerWarranty" && item.status === "trial" && !item.delayAttemptsByTurn?.[state.turn]?.includes(lawyerId));
+    if (!lawyer || !caseFile) return;
+    const strengthIndex = Math.max(1, Math.min(3, lawyer.legalStrength || 1)) - 1;
+    const chanceDrop = CONFIG.rules.compensationDelayChanceDropByLegalStrength?.[strengthIndex] ?? [0.3, 0.2, 0.1][strengthIndex];
+    const attemptsBefore = Number(caseFile.delayAttempts) || 0;
+    const chance = Math.max(0, (CONFIG.rules.badGameDelayBaseChance ?? 0.9) - attemptsBefore * chanceDrop);
+    caseFile.delayAttemptsByTurn ||= {}; caseFile.delayAttemptsByTurn[state.turn] ||= []; caseFile.delayAttemptsByTurn[state.turn].push(lawyerId);
+    caseFile.lastDelayTurn = state.turn; markLawyerDone(lawyerId);
+    caseFile.delayAttempts = attemptsBefore + 1;
+    const actionLog = [];
+    const delayed = checkChance(`перенос суда с застройщиком ${developerDefinition(caseFile.developerId)?.name || ""}`, chance, `${Math.round((CONFIG.rules.badGameDelayBaseChance ?? 0.9) * 100)}% − ${attemptsBefore} попыток × ${Math.round(chanceDrop * 100)} п.п.`, actionLog);
+    if (delayed) { caseFile.delayCount += 1; caseFile.deadlineTurn += 2; actionLog.push(`Юрист ${lawyer.name} (ЮС ${lawyer.legalStrength}) отложил суд на 2 хода; шанс следующего переноса снижен на ${Math.round(chanceDrop * 100)} п.п.`); }
+    else actionLog.push(`Юрист ${lawyer.name} не смог отложить суд.`);
+    addLog(actionLog.join(" "));
+    saveState(); render(); showToast(delayed ? "Суд с застройщиком отложен на 2 хода." : "Не удалось отложить судебное заседание.");
+  }
+  function checkDeveloperBankruptcies() {
+    const progression = ["operational", "financialProblems", "bankrupting", "liquidated"];
+    const chance = Number(CONFIG.rules.developerStatusTransitionChance) || 0.01;
+    const turnLog = [];
+    for (const developer of DEVELOPERS) {
+      state.developerStatus ||= {};
+      const status = state.developerStatus[developer.id] ||= { condition: "operational", bankrupt: false, bankruptYear: null };
+      const current = developerCondition(developer.id);
+      if (current === "liquidated") continue;
+      const checkLog = [];
+      if (!checkChance(`изменение состояния застройщика ${developer.name}`, chance, `вероятность перехода в начале каждого хода ${Math.round(chance * 100)}%`, checkLog)) { turnLog.push(...checkLog); continue; }
+      turnLog.push(...checkLog);
+      const index = progression.indexOf(current);
+      const adjacent = [progression[index - 1], progression[index + 1]].filter(Boolean);
+      const next = adjacent[randomInteger(0, adjacent.length - 1)];
+      status.condition = next; status.bankrupt = next === "liquidated"; status.bankruptYear = status.bankrupt ? state.year : null;
+      turnLog.push(`Состояние застройщика ${developer.name} изменилось: «${developerConditionLabel(current)}» → «${developerConditionLabel(next)}».`);
+      if (next === "liquidated") state.legalCases.filter(caseFile => caseFile.caseType === "developerWarranty" && caseFile.developerId === developer.id && caseFile.status === "trial").forEach(caseFile => resolveDeveloperWarrantyCourt(caseFile, false, turnLog));
+    }
+    if (turnLog.length) addLog(turnLog.join(" "));
+  }
+
   function renderOssCapitalRepairButtons() {
     const container = document.getElementById("oss-phase-actions");
     if (!container) return;
     const panel = document.getElementById("oss-agenda-panel");
     container.innerHTML = "";
     if (state.phase !== "drawing" && state.phase !== "problems") { if (panel) panel.hidden = true; return; }
-    if (state.phase === "problems" && (hasLawyer() || hasEngineer())) {
+    if (state.phase === "problems" && hasLawyer()) {
       const warrantyGroups = [];
       for (const home of managedHomes()) {
         const problems = state.houseProblems.filter(problem => problem.houseName === home.name);
         if (!problems.length) continue;
         const warranties = home.primary ? state.houseRepairWarranties : home.repairWarranties;
-        const newHomeWarranty = home.age < (CONFIG.rules.warrantyAgeYears ?? 3) || (home.warrantyUntilTurn || -1) >= state.turn || problems.some(problem => problem.warrantyEligible);
-        if (newHomeWarranty) warrantyGroups.push({ home, key: "new-house", label: `${home.address} · гарантия застройщика · все проблемы`, problems });
-        else {
+
+
+
           const categories = [...new Set(problems.map(problem => problem.category))];
           categories.forEach(category => {
             const expiry = warranties?.[category]?.expiresTurn;
             if (Number.isInteger(expiry) && expiry >= state.turn) warrantyGroups.push({ home, key: category, label: `${home.address} · ${category} · гарантия подрядчика по капитальному ремонту`, problems: problems.filter(problem => problem.category === category) });
           });
-        }
       }
       for (const group of warrantyGroups) {
         const { home, key } = group;
         const caseKey = `${home.name}:${key}:${group.problems.map(problem => problem.id).sort().join(",")}`;
         const button = document.createElement("button");
         button.type = "button"; button.className = "oss-repair-button warranty-court-button";
-        button.textContent = state.warrantyCourtCases.includes(caseKey) ? `${group.label} · дело уже рассмотрено` : `Подать иск по гарантии: ${group.label} · госпошлина ${money(CONFIG.rules.warrantyCourtFee)} ₽`;
+        button.textContent = state.warrantyCourtCases.includes(caseKey) ? `${group.label} · дело уже рассмотрено` : `Подать иск к подрядчику по капремонту: ${group.label} · госпошлина ${money(CONFIG.rules.warrantyCourtFee)} ₽`;
         button.disabled = state.warrantyCourtCases.includes(caseKey) || state.capital < CONFIG.rules.warrantyCourtFee;
         button.addEventListener("click", () => fileWarrantyClaim(home.name, key, group.problems.map(problem => problem.id), caseKey));
         container.append(button);
@@ -4065,6 +4647,8 @@
 
   function fileWarrantyClaim(houseName, warrantyKey, problemIds, caseKey) {
     if (state.phase !== "problems" || !hasLawyer() || state.warrantyCourtCases.includes(caseKey)) return;
+    const claimHome = managedHomeByName(houseName);
+    if (warrantyKey === "new-house" && (!developerOperational(claimHome) || !problemIds.every(id => developerGuaranteeCoversProblem(claimHome, state.houseProblems.find(problem => problem.id === id))))) { showToast("Гарантия застройщика недоступна для этих проблем."); return; }
     const lawyer = activeEmployees().find(employee => employee.role === "lawyer");
     const legalStrength = Math.max(1, Math.min(3, lawyer?.legalStrength || 1));
     const successChance = CONFIG.rules.warrantySuccessChanceByLegalStrength?.[legalStrength - 1] ?? [0.3, 0.5, 0.9][legalStrength - 1];
@@ -4072,11 +4656,14 @@
     if (state.capital < fee) { showToast(`Для подачи иска нужна госпошлина ${money(fee)} ₽.`); return; }
     if (!changeCapital(-fee, "госпошлина по гарантии")) return;
     state.seasonFinancials.problemRepairs += fee;
+    recordHouseFinancial(claimHome.name, "problemRepairs", fee);
     state.warrantyCourtCases.push(caseKey);
     const success = checkChance(`суд по гарантии ${warrantyKey}`, successChance, `ЮС ${legalStrength}: ${Math.round(successChance * 100)}%`);
     const coveredIds = new Set(problemIds);
     const affected = state.houseProblems.filter(problem => coveredIds.has(problem.id));
     const completedStageCount = problemProjects().filter(project => problemProjectCards(project).some(card => coveredIds.has(card.id))).reduce((sum, project) => sum + problemProjectRemainingStages(project).length, 0);
+    const warrantyPayer = warrantyKey === "new-house" ? "developer" : "repair-contractor";
+    const warrantyPartyName = warrantyKey === "new-house" ? "застройщик" : "подрядчик по капитальному ремонту";
     addLog(`Суд по гарантии: юрист ${lawyer.name}, ЮС ${legalStrength}; госпошлина −${money(fee)} ₽; вероятность успеха ${Math.round(successChance * 100)}%; решение ${success ? "в пользу УК" : "отказ"}.`);
     if (success) {
       changeCapital(fee, "возврат госпошлины по выигранному гарантийному делу");
@@ -4088,8 +4675,8 @@
       resolvedRequests.forEach(card => completeRequest(card, "warranty"));
       const relatedRequests = state.requests.filter(card => coveredIds.has(card.problemId));
       const claims = new Set(relatedRequests.map(card => card.id));
-      state.compensations.filter(claim => (claims.has(claim.requestId) || coveredIds.has(claim.problemId)) && !claim.paid && !claim.writtenOff).forEach(claim => { claim.paid = true; claim.paidBy = "developer"; claim.status = "paid"; });
-      state.penalties.filter(penalty => (claims.has(penalty.requestId) || coveredIds.has(penalty.problemId)) && !penalty.paid && !penalty.writtenOff).forEach(penalty => { penalty.writtenOff = true; penalty.writtenOffBy = "developer"; });
+      state.compensations.filter(claim => (claims.has(claim.requestId) || coveredIds.has(claim.problemId)) && !claim.paid && !claim.writtenOff).forEach(claim => { claim.paid = true; claim.paidBy = warrantyPayer; claim.status = "paid"; });
+      state.penalties.filter(penalty => (claims.has(penalty.requestId) || coveredIds.has(penalty.problemId)) && !penalty.paid && !penalty.writtenOff).forEach(penalty => { penalty.writtenOff = true; penalty.writtenOffBy = warrantyPayer; });
       state.houseProblems = state.houseProblems.filter(problem => !coveredIds.has(problem.id));
       const home = managedHomeByName(houseName);
       const warranties = home?.primary ? state.houseRepairWarranties : home?.repairWarranties;
@@ -4098,12 +4685,12 @@
         if (home.primary) state.houseWarrantyUntilTurn = state.turn + SEASONS.length * (CONFIG.rules.warrantyAgeYears ?? 3) * state.seasonDuration - 1;
         else home.warrantyUntilTurn = state.turn + SEASONS.length * (CONFIG.rules.warrantyAgeYears ?? 3) * state.seasonDuration - 1;
       }
-      addLog(`По гарантии устранено проблем: ${affected.length}; завершено этапов ремонта: ${completedStageCount}; репутация +${completedStageCount}; связанных заявок закрыто: ${resolvedRequests.length}; компенсации по ${state.compensations.filter(claim => (claims.has(claim.requestId) || coveredIds.has(claim.problemId)) && claim.paidBy === "developer").length} случаям ущерба сняты застройщиком; штрафов по заявкам этой проблемы списано: ${state.penalties.filter(penalty => (claims.has(penalty.requestId) || coveredIds.has(penalty.problemId)) && penalty.writtenOffBy === "developer").length}. Работы запускают новый гарантийный срок.`);
+      addLog(`По гарантии устранено проблем: ${affected.length}; завершено этапов ремонта: ${completedStageCount}; репутация +${completedStageCount}; связанных заявок закрыто: ${resolvedRequests.length}; компенсации по ${state.compensations.filter(claim => (claims.has(claim.requestId) || coveredIds.has(claim.problemId)) && claim.paidBy === warrantyPayer).length} случаям ущерба компенсированы стороной гарантии (${warrantyPartyName}); штрафов по заявкам этой проблемы списано: ${state.penalties.filter(penalty => (claims.has(penalty.requestId) || coveredIds.has(penalty.problemId)) && penalty.writtenOffBy === warrantyPayer).length}. Работы запускают новый гарантийный срок.`);
       updateHouseSafetyStatus();
       if (!state.houseProblems.length) state.phase = "drawing";
     }
     if (checkBankruptcy()) { saveState(); render(); return; }
-    saveState(); render(); showToast(success ? "Иск удовлетворён: застройщик устраняет проблемы без затрат на работы и материалы." : "Суд отказал в иске; госпошлина списана.");
+    saveState(); render(); showToast(success ? `Иск удовлетворён: ${warrantyPartyName} устраняет проблемы без затрат на работы и материалы.` : "Суд отказал в иске; госпошлина списана.");
   }
 
   function resolveWithMoney(index, contractorSuppliesMaterials = false) {
@@ -4118,10 +4705,14 @@
     const materialUnits = requestMaterialUnits(card);
     const materialStockUsed = contractorSuppliesMaterials ? 0 : consumeMaterials(materialUnits);
     const materialPurchase = contractorMaterialCost;
-    if (materialPurchase) state.seasonFinancials.materials += materialPurchase;
-    state.seasonFinancials.contractors += requestContractorWorkCost(card);
+    if (materialUnits) { const marketValue = marketMaterialValue(materialUnits); state.seasonFinancials.materials += marketValue; recordHouseFinancial(card.houseName || state.houseName, "materials", marketValue); if (card.problemId) { state.seasonFinancials.problemMaterials += marketValue; recordHouseFinancial(card.houseName || state.houseName, "problemMaterials", marketValue); } }
+    const contractorWorkCost = requestContractorWorkCost(card);
+    state.seasonFinancials.contractors += contractorWorkCost;
+    recordHouseFinancial(card.houseName || state.houseName, "contractors", contractorWorkCost);
+    if (card.problemId) { state.seasonFinancials.problemContractors += contractorWorkCost; recordHouseFinancial(card.houseName || state.houseName, "problemContractors", contractorWorkCost); }
     if (!changeCapital(card.payout, "доход по платной заявке")) return;
     state.seasonFinancials.paidIncome += card.payout || 0;
+    recordHouseFinancial(card.houseName || state.houseName, "paidIncome", card.payout || 0);
     completeRequest(card, "contractor");
     addLog(card.payout ? `Платная заявка «${card.title}» выполнена через подрядчика. Расход: ${money(cashCost)} ₽, доход: ${money(card.payout)} ₽.` : contractorSuppliesMaterials
       ? `Заявка «${card.title}» выполнена подрядчиком с его материалами: работы ${money(requestContractorWorkCost(card))} ₽, материалы ${quantity(materialUnits)} ед. по рыночной цене ${money(materialPurchase)} ₽. Со склада ничего не списано.`
@@ -4135,16 +4726,18 @@
     const employee = activeEmployees().find(person => person.id === employeeId);
       if (!card || card.resolved || card.cancelled || !employee || ROLES[employee.role].category !== card.category || state.phase !== "resolving") return;
     const plan = overtimeFor(employee, card.labor);
+    if (card.problemId) { const laborValue = effectiveSalary(employee) / Math.max(1, effectiveProductivity(employee)) * card.labor + plan.premium; state.seasonFinancials.problemLabor += laborValue; recordHouseFinancial(card.houseName || state.houseName, "problemLabor", laborValue); }
     const materialUnits = requestMaterialUnits(card);
     const materialCost = requestMaterialPurchaseCost(card);
     if (!canCoverRequiredCost(materialCost)) { showToast("Не хватает денег на материалы."); return; }
     employee.assignedLabor = plan.laborAfter;
     if (!changeCapital(-materialCost, "материалы по заявке")) return;
     const materialStockUsed = consumeMaterials(materialUnits);
-    if (materialCost) state.seasonFinancials.materials += materialCost;
+    if (materialUnits) { const marketValue = marketMaterialValue(materialUnits); state.seasonFinancials.materials += marketValue; recordHouseFinancial(card.houseName || state.houseName, "materials", marketValue); if (card.problemId) { state.seasonFinancials.problemMaterials += marketValue; recordHouseFinancial(card.houseName || state.houseName, "problemMaterials", marketValue); } }
     if (plan.premium) {
       if (!changeCapital(-plan.premium, "премия за переработку")) return;
       state.seasonFinancials.salaries += plan.premium;
+      allocateHouseFinancial("salaries", plan.premium);
       const overtimeLog = [`${roleName(employee.role)} ${employee.name} выполнил заявку «${card.title}» с переработкой.`];
       if (plan.hrMultiplier < 1) {
         const hr = activeEmployees().find(person => person.role === "hr");
@@ -4157,6 +4750,7 @@
     }
     if (!changeCapital(card.payout, "доход по платной заявке")) return;
     state.seasonFinancials.paidIncome += card.payout || 0;
+    recordHouseFinancial(card.houseName || state.houseName, "paidIncome", card.payout || 0);
     completeRequest(card, "employee");
     checkBankruptcy();
     saveState(); render(); showToast(card.payout ? `${roleName(employee.role)} выполнил платную заявку: доход +${money(card.payout)} ₽` : plan.premium ? `Работа выполнена, премия −${money(plan.premium)} ₽` : `${roleName(employee.role)} выполнил заявку.`);
@@ -4167,6 +4761,7 @@
     const employee = activeEmployees().find(person => person.id === employeeId);
     if (!card || card.resolved || card.cancelled || !employee || state.phase !== "resolving" || ROLES[employee.role].category !== card.category) return;
     const plan = overtimeFor(employee, card.labor);
+    if (card.problemId) { const laborValue = effectiveSalary(employee) / Math.max(1, effectiveProductivity(employee)) * card.labor + plan.premium; state.seasonFinancials.problemLabor += laborValue; recordHouseFinancial(card.houseName || state.houseName, "problemLabor", laborValue); }
     if (!plan.premium) return;
     const materialUnits = requestMaterialUnits(card);
     const materialCost = requestMaterialPurchaseCost(card);
@@ -4174,9 +4769,10 @@
     employee.assignedLabor = plan.laborAfter;
     if (!changeCapital(-materialCost, "материалы по заявке")) return;
     const materialStockUsed = consumeMaterials(materialUnits);
-    if (materialCost) state.seasonFinancials.materials += materialCost;
+    if (materialUnits) { const marketValue = marketMaterialValue(materialUnits); state.seasonFinancials.materials += marketValue; recordHouseFinancial(card.houseName || state.houseName, "materials", marketValue); if (card.problemId) { state.seasonFinancials.problemMaterials += marketValue; recordHouseFinancial(card.houseName || state.houseName, "problemMaterials", marketValue); } }
     if (!changeCapital(card.payout, "доход по платной заявке")) return;
     state.seasonFinancials.paidIncome += card.payout || 0;
+    recordHouseFinancial(card.houseName || state.houseName, "paidIncome", card.payout || 0);
     employee.unpaidOvertime = true;
     setDissatisfied(employee);
     completeRequest(card, "employee");
@@ -4194,6 +4790,7 @@
   }
 
   function startStaffingPhase() {
+    checkDeveloperBankruptcies();
     state.phase = "staffing";
     const liabilityLog = [];
     advanceLiabilityTimers(liabilityLog);
@@ -4254,6 +4851,7 @@
     if (payroll) {
       if (!changeCapital(-payroll, "выплата зарплат")) return;
       state.seasonFinancials.salaries += payroll;
+      allocateHouseFinancial("salaries", payroll);
       addLog(`Выплачены зарплаты и премии: −${money(payroll)} ₽.`);
     }
     payrollPlan.forEach(({ employee, adjustment, adjustmentPercent }) => {
@@ -4290,6 +4888,7 @@
     const amount = state.withheldWages;
     if (!changeCapital(-amount, "выплата удержанных зарплат")) return;
     state.seasonFinancials.salaries += amount;
+      allocateHouseFinancial("salaries", amount);
     state.employees.forEach(employee => { employee.withheldAmount = 0; });
     state.withheldWages = 0;
     addLog(`Выплачены все удержанные зарплаты: −${money(amount)} ₽.`);
@@ -4304,6 +4903,7 @@
     employee.withheldAmount = 0;
     state.withheldWages = Math.max(0, Math.round((state.withheldWages - amount) * 100) / 100);
     state.seasonFinancials.salaries += amount;
+      allocateHouseFinancial("salaries", amount);
     addLog(`Выплачена удержанная зарплата ${employee.name}: −${money(amount)} ₽.`);
     checkBankruptcy(); saveState(); render(); showToast(`Удержанная зарплата ${employee.name} выплачена: −${money(amount)} ₽.`);
   }
@@ -4372,6 +4972,8 @@
     }
     if (!changeCapital(-maintenance, "базовое обслуживание")) return;
     state.seasonFinancials.upkeep += maintenance;
+    const upkeepRatio = maintenanceBase > 0 ? maintenance / maintenanceBase : 0;
+    homes.forEach(home => recordHouseFinancial(home.name, "upkeep", homeBaseMaintenance(home) * upkeepRatio));
     if (maintenance) seasonLog.push(`Оплачено базовое обслуживание: −${money(maintenance)} ₽.`);
     const maximumCollectionRate = Math.min(100, CONFIG.economy.collectionMaxPercent);
     const accountantCollectionBonuses = activeEmployees().filter(employee => employee.role === "accountant" && employee.bonus === "raiseCollection");
@@ -4419,9 +5021,11 @@
     const collectionRate = grossCharge > 0 ? Math.round(income / grossCharge * 100) : 0;
     houseResults.forEach(({ home, rate }) => seasonLog.push(`Итоговая собираемость дома «${home.name}»: ${rate}%.`));
     if (!changeCapital(income, "сбор платежей")) return;
+    houseResults.forEach(({ home, collected, rate }) => { recordHouseFinancial(home.name, "collection", collected); const houseRecord = state.seasonHouseFinancials?.[home.name]; if (houseRecord) houseRecord.collectionRate = rate; });
     if (improvementIncome > 0) {
       if (!changeCapital(improvementIncome, "доход от улучшений домов")) return;
       state.seasonFinancials.improvementIncome += improvementIncome;
+      homes.forEach(home => recordHouseFinancial(home.name, "improvementIncome", homeImprovementIncome(home)));
       homes.forEach(home => {
         const homeIncome = homeImprovementIncome(home);
         if (homeIncome > 0) seasonLog.push(`Дом «${home.name}» (${home.address}): доход от утверждённых ОСС улучшений +${money(homeIncome)} ₽.`);
@@ -4430,6 +5034,8 @@
     const directorSalary = Math.round(maximumPortfolioCollection() * state.directorSalaryPercent) / 100;
     if (directorSalary > 0) {
       changeCapital(-directorSalary, "зарплата директора");
+      state.seasonFinancials.salaries += directorSalary;
+      allocateHouseFinancial("salaries", directorSalary);
       state.founderAccount = Math.round((state.founderAccount + directorSalary) * 100) / 100;
       seasonLog.push(`Зарплата директора (${state.directorSalaryPercent}% от максимально возможного сбора): −${money(directorSalary)} ₽ из бюджета, +${money(directorSalary)} ₽ на счёт учредителя.`);
     }
@@ -4446,6 +5052,9 @@
       if (unpaid) seasonLog.push(hasAccountant() ? `Бухгалтерия сохранила долг дома «${home.name}»: ${money(unpaid)} ₽.` : `Без бухгалтера долг дома «${home.name}» учитывается только за этот период: ${money(unpaid)} ₽.`);
       seasonLog.push(`Собрано с дома «${home.name}»: +${money(collected)} ₽ из ${money(billed)} ₽.`);
     });
+    const paidCompensationClaims = state.compensations.filter(claim => claim.paid && claim.paidTurn === state.turn && claim.paidBy !== "developer");
+    paidCompensationClaims.forEach(claim => { const request = state.requests.find(card => card.id === claim.requestId); recordHouseFinancial(request?.houseName || state.houseName, "compensation", claim.amount); });
+    allocateHouseFinancial("fines", seasonFinePayments());
     applyEmployeeLoyaltyAfterPayroll(seasonLog);
     const overdueRequests = state.requests.filter(card => !card.resolved && !card.cancelled && requestIsOverdue(card));
     const noOverdueMarketers = activeEmployees().filter(employee => employee.role === "marketer" && employee.bonus === "noOverdueReputation");
@@ -4454,9 +5063,11 @@
       noOverdueMarketers.forEach(employee => seasonLog.push(`Маркетолог ${employee.name}: просроченных заявок нет, репутация +1 за ход.`));
     }
     refreshPortfolioTotals();
-    state.lastSeasonFinancials = { collection: income, paidIncome: state.seasonFinancials.paidIncome, improvementIncome: state.seasonFinancials.improvementIncome || 0, upkeep: state.seasonFinancials.upkeep, salaries: state.seasonFinancials.salaries, fines: seasonFinePayments(), compensation: seasonCompensationPayments(), problemRepairs: state.seasonFinancials.problemRepairs, contractors: state.seasonFinancials.contractors, materials: state.seasonFinancials.materials, averageTariff: averageManagedTariff() };
-    state.financialHistory.push({ year: state.year, seasonIndex: state.seasonIndex, seasonTurnIndex: state.seasonTurnIndex, ...state.lastSeasonFinancials, capital: state.capital, collectionRate, reputation: state.reputation });
-    state.seasonFinancials = { upkeep: 0, salaries: 0, paidIncome: 0, improvementIncome: 0, problemRepairs: 0, contractors: 0, materials: 0 };
+    homes.forEach(home => { const houseRecord = state.seasonHouseFinancials?.[home.name] || (state.seasonHouseFinancials[home.name] = Object.fromEntries(HOUSE_FINANCIAL_KEYS.map(key => [key, 0]))); houseRecord.averageTariff = currentTariff(home); houseRecord.area = Number(home.area) || 0; houseRecord.managedSinceTurn = Number.isInteger(home.managedSinceTurn) ? home.managedSinceTurn : state.turn; });
+    state.lastSeasonFinancials = { collection: income, paidIncome: state.seasonFinancials.paidIncome, improvementIncome: state.seasonFinancials.improvementIncome || 0, upkeep: state.seasonFinancials.upkeep, salaries: state.seasonFinancials.salaries, fines: seasonFinePayments(), compensation: seasonCompensationPayments(), problemRepairs: state.seasonFinancials.problemRepairs, contractors: state.seasonFinancials.contractors, materials: state.seasonFinancials.materials, developerRecovered: state.seasonFinancials.developerRecovered || 0, problemMaterials: state.seasonFinancials.problemMaterials || 0, problemContractors: state.seasonFinancials.problemContractors || 0, problemLabor: state.seasonFinancials.problemLabor || 0, averageTariff: averageManagedTariff() };
+    state.financialHistory.push({ turn: state.turn, year: state.year, seasonIndex: state.seasonIndex, seasonTurnIndex: state.seasonTurnIndex, ...state.lastSeasonFinancials, capital: state.capital, collectionRate, reputation: state.reputation, houses: JSON.parse(JSON.stringify(state.seasonHouseFinancials || {})), problemCosts: (state.seasonFinancials.problemRepairs || 0) + (state.seasonFinancials.problemMaterials || 0) + (state.seasonFinancials.problemContractors || 0) + (state.seasonFinancials.problemLabor || 0) });
+    state.seasonFinancials = { upkeep: 0, salaries: 0, paidIncome: 0, improvementIncome: 0, problemRepairs: 0, contractors: 0, materials: 0, developerRecovered: 0, problemMaterials: 0, problemContractors: 0, problemLabor: 0 };
+    state.seasonHouseFinancials = {};
     seasonLog.push(`Собрано платежей: +${money(income)} ₽.`);
     checkBankruptcy(true);
     if (state.phase === "bankruptcy") {
@@ -4534,6 +5145,7 @@
     state.seasonIndex = (state.startingSeasonIndex + 1) % SEASONS.length;
     state.seasonTurnIndex = 0;
     state.turn += 1;
+    checkDeveloperBankruptcies();
     if (!chargeFounderLoanPayments()) { saveState(); render(); return; }
     const liabilityLog = [];
     advanceLiabilityTimers(liabilityLog);
@@ -4634,6 +5246,28 @@
     elements.toast.textContent = message; elements.toast.classList.add("visible");
     window.clearTimeout(toastTimer); toastTimer = window.setTimeout(() => elements.toast.classList.remove("visible"), CONFIG.rules.toastDurationMs);
   }
+
+  function reportRuntimeError(context, error, location = "") {
+    const message = error instanceof Error ? error.message : String(error ?? "Неизвестная ошибка");
+    const source = location ? ` · ${location}` : "";
+    console.error(`[Ошибка игры: ${context}]`, error);
+    try {
+      addLog(`ОШИБКА ИГРЫ · ${context}: ${message}${source}`);
+      saveState();
+    } catch (loggingError) {
+      console.error("Не удалось сохранить ошибку в истории игры:", loggingError);
+    }
+    try { showToast(`Ошибка игры (${context}): ${message}`); } catch (toastError) { console.error("Не удалось показать уведомление об ошибке:", toastError); }
+  }
+
+  window.addEventListener("error", event => {
+    if (!event.error) return;
+    const location = event.filename ? `${event.filename}:${event.lineno || 0}:${event.colno || 0}` : "место не определено";
+    reportRuntimeError("JavaScript", event.error, location);
+  });
+  window.addEventListener("unhandledrejection", event => {
+    reportRuntimeError("необработанный Promise", event.reason);
+  });
 
   elements.draw.addEventListener("click", advanceTurnPhase);
   elements.end.addEventListener("click", endTurn);

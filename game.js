@@ -36,11 +36,11 @@
     const computedMaintenance = calculateHouseMaintenance(area, equipment);
     const baseMaintenance = recalculateMaintenance || !Number.isFinite(source.baseMaintenance) ? computedMaintenance : source.baseMaintenance;
     const developerId = source.developerId || (DEVELOPERS.length ? DEVELOPERS[randomInteger(0, DEVELOPERS.length - 1)]?.id : null);
-    return { ...source, houseClass, area, age, equipment, baseMaintenance, developerId };
+    return { ...source, houseClass, area, age, equipment, baseMaintenance, developerId, odi: Number.isInteger(source.odi) ? Math.min(0, source.odi) : 0, odiRepairYear: Number.isInteger(source.odiRepairYear) ? source.odiRepairYear : null };
   }
   const STARTING_HOUSE = materializeHouse(HOUSE_CARDS.find(house => house.name === CONFIG.economy.startingHouseName) || HOUSE_CARDS[0]);
   const INITIAL_HOUSE_DECK = shuffle(HOUSE_CARDS.filter(house => house.name !== STARTING_HOUSE.name).map(house => materializeHouse(house)));
-  const INITIAL_STATE = { turn: 1, year: 1, managedSinceYear: 1, managedSinceTurn: 1, seasonIndex: 0, seasonTurnIndex: 0, seasonDuration: 1, startingSeasonIndex: 0, badGameMode: false, complaintModifierPercent: 100, founderAccount: 0, directorSalaryPercent: 0, founderLoans: [], badGameResult: "", withheldWages: 0, legalCases: [], capital: CONFIG.economy.startingCapital, reputation: Math.max(-50, Math.min(50, CONFIG.economy.startingReputation)), houses: 1, area: STARTING_HOUSE.area, primaryArea: STARTING_HOUSE.area, additionalHomes: [], homeImprovements: {}, houseContractors: {}, sealedGarbageChutes: {}, newHouseOssUsedTurn: null, houseName: STARTING_HOUSE.name, houseClass: STARTING_HOUSE.houseClass, houseEquipment: STARTING_HOUSE.equipment, houseAddress: STARTING_HOUSE.address || "", houseAge: STARTING_HOUSE.age, houseDeveloperId: STARTING_HOUSE.developerId, developerStatus: Object.fromEntries(DEVELOPERS.map(developer => [developer.id, { condition: "operational", bankrupt: false, bankruptYear: null }])), developerBankruptcyCheckedYear: null, developerDemandUsedTurnByHome: {}, developerRepairCostLedger: [], developerWarrantyProblemHistory: {}, houseRepairWarranties: {}, tariffPerSquareMeter: CONFIG.economy.tariffPerSquareMeter, companyName: CONFIG.economy.startingCompanyName, baseMaintenance: STARTING_HOUSE.baseMaintenance, houseDebt: 0, materialStock: 0, engineerMaterialsUsed: [], collectionStats: { billed: 0, collected: 0, periods: 0 }, houseCollectionHistory: {}, houseDeck: INITIAL_HOUSE_DECK, phase: "preparation", gameSetupVersion: 2, employeeSalaryRulesVersion: 2, ossRulesVersion: 1, houseUnsafeSinceYear: null, houseUnsafeSinceTurn: null, houseUnsafeCategory: null, houseUnsafeReasons: [], unsafeHousePenaltyYear: null, houseRemoved: false, tariffOssResolvedYear: null, tariffOssAttempts: 0, ossHistory: [], ossVoteTurn: null, ossVoteUsedCategories: [], lastOssAnimationId: null, hiresThisTurn: 0, pendingHireIds: [], pendingFireActions: {}, marketRerollUsedTurn: null, lawyerActionTaken: false, lawyerActionsUsed: [], liabilityTimerRulesVersion: 2, requests: [], cancelledRequests: [], houseRequestCounts: {}, penalties: [], compensations: [], employees: [], market: [], log: [], deck: [], yearStats: { capitalStart: CONFIG.economy.startingCapital, ...EMPTY_COUNTS }, totals: { ...EMPTY_COUNTS } };
+  const INITIAL_STATE = { turn: 1, year: 1, managedSinceYear: 1, managedSinceTurn: 1, seasonIndex: 0, seasonTurnIndex: 0, seasonDuration: 1, startingSeasonIndex: 0, badGameMode: false, complaintModifierPercent: 100, founderAccount: 0, directorSalaryPercent: 0, founderLoans: [], badGameResult: "", withheldWages: 0, legalCases: [], capital: CONFIG.economy.startingCapital, reputation: Math.max(-50, Math.min(50, CONFIG.economy.startingReputation)), houses: 1, area: STARTING_HOUSE.area, primaryArea: STARTING_HOUSE.area, additionalHomes: [], homeImprovements: {}, houseContractors: {}, sealedGarbageChutes: {}, newHouseOssUsedTurn: null, houseName: STARTING_HOUSE.name, houseClass: STARTING_HOUSE.houseClass, houseEquipment: STARTING_HOUSE.equipment, houseAddress: STARTING_HOUSE.address || "", houseAge: STARTING_HOUSE.age, odi: 0, odiRepairYear: null, houseDeveloperId: STARTING_HOUSE.developerId, developerStatus: Object.fromEntries(DEVELOPERS.map(developer => [developer.id, { condition: "operational", bankrupt: false, bankruptYear: null }])), developerBankruptcyCheckedYear: null, developerDemandUsedTurnByHome: {}, developerRepairCostLedger: [], developerWarrantyProblemHistory: {}, houseRepairWarranties: {}, tariffPerSquareMeter: CONFIG.economy.tariffPerSquareMeter, companyName: CONFIG.economy.startingCompanyName, baseMaintenance: STARTING_HOUSE.baseMaintenance, houseDebt: 0, materialStock: 0, engineerMaterialsUsed: [], collectionStats: { billed: 0, collected: 0, periods: 0 }, houseCollectionHistory: {}, houseDeck: INITIAL_HOUSE_DECK, phase: "preparation", gameSetupVersion: 2, employeeSalaryRulesVersion: 2, ossRulesVersion: 1, houseUnsafeSinceYear: null, houseUnsafeSinceTurn: null, houseUnsafeCategory: null, houseUnsafeReasons: [], unsafeHousePenaltyYear: null, houseRemoved: false, tariffOssResolvedYear: null, tariffOssAttempts: 0, ossHistory: [], ossVoteTurn: null, ossVoteUsedCategories: [], lastOssAnimationId: null, hiresThisTurn: 0, pendingHireIds: [], pendingFireActions: {}, marketRerollUsedTurn: null, lawyerActionTaken: false, lawyerActionsUsed: [], liabilityTimerRulesVersion: 2, requests: [], cancelledRequests: [], houseRequestCounts: {}, penalties: [], compensations: [], employees: [], market: [], log: [], deck: [], yearStats: { capitalStart: CONFIG.economy.startingCapital, ...EMPTY_COUNTS }, totals: { ...EMPTY_COUNTS } };
   const TARIFF = CONFIG.economy.tariffPerSquareMeter;
   const DEFAULT_COMPANY_NAMES = CONFIG.companyNameDefaults;
   const BANKRUPTCY_THRESHOLD = CONFIG.economy.bankruptcyThreshold;
@@ -49,8 +49,14 @@
   const EMPLOYEE_ROSTER = CONFIG.employees;
   const PROBLEM_CARD_COUNTS = CONFIG.problemCardCounts;
   const PROBLEM_CONSEQUENCES = CONFIG.problemConsequences;
+  const ODI_OUTSIDER_CARDS = [
+    { title: "Повреждена входная дверь посторонними", category: "Общестрой", description: "Посторонние повредили общедомовое имущество. Требуется устранить ущерб и, если получится, установить виновника.", laborRange: [1, 3], materialRange: [1, 5], type: "ordinary", icon: "🛠️", odiDamage: true, outsiderDamage: true },
+    { title: "Разбито окно в подъезде посторонними", category: "Общестрой", description: "Неизвестные разбили окно в местах общего пользования.", laborRange: [1, 3], materialRange: [1, 5], type: "ordinary", icon: "🛠️", odiDamage: true, outsiderDamage: true },
+    { title: "Повреждены перила посторонними", category: "Общестрой", description: "Посторонние повредили перила или другое общее имущество дома.", laborRange: [1, 3], materialRange: [1, 5], type: "ordinary", icon: "🛠️", odiDamage: true, outsiderDamage: true }
+  ];
   const CARDS = [
     ...CONFIG.requests,
+    ...ODI_OUTSIDER_CARDS,
     ...(CONFIG.oss?.homeImprovements || []).map(improvement => ({ title: `ОСС: ${improvement.name}`, category: "ОСС", description: improvement.description, labor: 0, cost: 0, materialCost: 0, type: "ordinary", icon: "🏘️", homeImprovementId: improvement.id })),
     ...Object.entries(CONFIG.oss?.specialActions || {}).map(([id, action]) => ({ title: `ОСС: ${action.name}`, description: action.description, category: "ОСС", labor: 0, cost: 0, materialCost: 0, type: "ordinary", icon: "🏘️", devOssActionId: id })),
     ...(DEV_CONTRACTORS?.serviceRequests || []).filter(card => !CONFIG.requests.some(item => item.title === card.title)).map(card => ({ ...card, type: "ordinary" })),
@@ -273,6 +279,8 @@
     normalized.year = Number.isInteger(saved.year) ? saved.year : Math.floor((normalized.turn - 1) / SEASONS.length) + 1;
     normalized.managedSinceYear = Number.isInteger(saved.managedSinceYear) ? saved.managedSinceYear : 1;
     normalized.managedSinceTurn = Number.isInteger(saved.managedSinceTurn) ? saved.managedSinceTurn : null;
+    normalized.odi = Number.isInteger(saved.odi) ? Math.min(0, saved.odi) : 0;
+    normalized.odiRepairYear = Number.isInteger(saved.odiRepairYear) ? saved.odiRepairYear : null;
     normalized.tariffOssResolvedYear = Number.isInteger(saved.tariffOssResolvedYear) ? saved.tariffOssResolvedYear : null;
     if (migrateTariffOssReportMarker && normalized.phase === "annualReport" && !(Number(saved.tariffOssAttempts) > 0)) {
       normalized.tariffOssResolvedYear = null;
@@ -328,7 +336,7 @@
     normalized.lawyerActionsUsed = Array.isArray(saved.lawyerActionsUsed) ? saved.lawyerActionsUsed : [];
     normalized.houseName = normalized.houseName || "Первый дом";
     normalized.houseAge = Number.isFinite(saved.houseAge) ? Math.max(0, saved.houseAge) : Math.max(0, Number(HOUSE_CARDS.find(house => house.name === normalized.houseName)?.age) || 0);
-    const primaryHouse = materializeHouse({ name: normalized.houseName, address: normalized.houseAddress, area: normalized.primaryArea, age: normalized.houseAge, developerId: saved.houseDeveloperId || HOUSE_CARDS.find(house => house.name === normalized.houseName)?.developerId, houseClass: saved.houseClass || HOUSE_CARDS.find(house => house.name === normalized.houseName)?.houseClass, equipment: saved.houseEquipment, baseMaintenance: normalized.baseMaintenance }, { recalculateMaintenance: migrateHouseModel, clampToClass: migrateHouseModel });
+    const primaryHouse = materializeHouse({ name: normalized.houseName, address: normalized.houseAddress, area: normalized.primaryArea, age: normalized.houseAge, odi: normalized.odi, odiRepairYear: normalized.odiRepairYear, developerId: saved.houseDeveloperId || HOUSE_CARDS.find(house => house.name === normalized.houseName)?.developerId, houseClass: saved.houseClass || HOUSE_CARDS.find(house => house.name === normalized.houseName)?.houseClass, equipment: saved.houseEquipment, baseMaintenance: normalized.baseMaintenance }, { recalculateMaintenance: migrateHouseModel, clampToClass: migrateHouseModel });
     normalized.houseClass = primaryHouse.houseClass;
     normalized.houseDeveloperId = primaryHouse.developerId;
     normalized.houseEquipment = primaryHouse.equipment;
@@ -566,7 +574,7 @@
   }
   function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
   function requestTypeLabel(type) { return ({ ordinary: "Обычная", emergency: "Аварийная", emergencyDamage: "Аварийная · ущерб", paid: "Платная" })[type] || "Обычная"; }
-  function requestAttributeLabel(type) { return ({ ordinary: "Обычная", emergency: "Аварийная · без ущерба", emergencyDamage: "Аварийная · с ущербом", paid: "Платная" })[type] || "Обычная"; }
+  function requestAttributeLabel(value) { const card = value && typeof value === "object" ? value : null; const type = card ? card.type : value; if (card?.outsiderDamage) return "Ущерб ОДИ · Посторонние"; if (card?.odiDamage) return "Ущерб ОДИ"; return ({ ordinary: "Обычная", emergency: "Аварийная · без ущерба", emergencyDamage: "Аварийная · с ущербом", paid: "Платная" })[type] || "Обычная"; }
   function requestSubjectLabel(card) {
     if (card?.homeImprovementId) return `Улучшение: ${homeImprovementDefinition(card.homeImprovementId)?.name || "не указано"}`;
     if (card?.requiredImprovementId) return `Улучшение: ${homeImprovementDefinition(card.requiredImprovementId)?.name || "не указано"}`;
@@ -620,7 +628,7 @@
 
   function effectiveBaseMaintenanceTotal() { const gross = managedHomes().reduce((sum, home) => sum + homeBaseMaintenance(home), 0); return gross * (1 - maintenanceDiscountPercent() / 100); }
   function managedHomes() {
-    const primary = { name: state.houseName, developerId: state.houseDeveloperId, managedSinceYear: state.managedSinceYear, managedSinceTurn: state.managedSinceTurn, address: state.houseAddress, area: state.primaryArea || state.area, age: state.houseAge, houseClass: state.houseClass, equipment: state.houseEquipment, baseMaintenance: state.baseMaintenance, primary: true, tariffPerSquareMeter: state.tariffPerSquareMeter, tariffOssResolvedYear: state.tariffOssResolvedYear, debtRecoverable: state.primaryDebtRecoverable || 0, debtIrrecoverable: state.primaryDebtIrrecoverable || 0, collectionStats: state.primaryCollectionStats || { billed: 0, collected: 0, periods: 0 }, lastCollectionRate: state.primaryLastCollectionRate, repairWarranties: state.houseRepairWarranties || {}, warrantyUntilTurn: state.houseWarrantyUntilTurn };
+    const primary = { name: state.houseName, developerId: state.houseDeveloperId, managedSinceYear: state.managedSinceYear, managedSinceTurn: state.managedSinceTurn, address: state.houseAddress, area: state.primaryArea || state.area, age: state.houseAge, odi: state.odi, odiRepairYear: state.odiRepairYear, houseClass: state.houseClass, equipment: state.houseEquipment, baseMaintenance: state.baseMaintenance, primary: true, tariffPerSquareMeter: state.tariffPerSquareMeter, tariffOssResolvedYear: state.tariffOssResolvedYear, debtRecoverable: state.primaryDebtRecoverable || 0, debtIrrecoverable: state.primaryDebtIrrecoverable || 0, collectionStats: state.primaryCollectionStats || { billed: 0, collected: 0, periods: 0 }, lastCollectionRate: state.primaryLastCollectionRate, repairWarranties: state.houseRepairWarranties || {}, warrantyUntilTurn: state.houseWarrantyUntilTurn };
     return (state.houseRemoved ? [] : [primary]).concat(state.additionalHomes || []);
   }
   function availableRealEstateHomes() {
@@ -653,7 +661,7 @@
   function setHomeField(home, field, value) {
     if (!home) return;
     if (home.primary) {
-      const fields = { tariffPerSquareMeter: "tariffPerSquareMeter", tariffOssResolvedYear: "tariffOssResolvedYear", debtRecoverable: "primaryDebtRecoverable", debtIrrecoverable: "primaryDebtIrrecoverable", collectionStats: "primaryCollectionStats", lastCollectionRate: "primaryLastCollectionRate", baseMaintenance: "baseMaintenance", houseClass: "houseClass", equipment: "houseEquipment", developerId: "houseDeveloperId", repairWarranties: "houseRepairWarranties", warrantyUntilTurn: "houseWarrantyUntilTurn" };
+      const fields = { odi: "odi", odiRepairYear: "odiRepairYear", tariffPerSquareMeter: "tariffPerSquareMeter", tariffOssResolvedYear: "tariffOssResolvedYear", debtRecoverable: "primaryDebtRecoverable", debtIrrecoverable: "primaryDebtIrrecoverable", collectionStats: "primaryCollectionStats", lastCollectionRate: "primaryLastCollectionRate", baseMaintenance: "baseMaintenance", houseClass: "houseClass", equipment: "houseEquipment", developerId: "houseDeveloperId", repairWarranties: "houseRepairWarranties", warrantyUntilTurn: "houseWarrantyUntilTurn" };
       state[fields[field] || field] = value;
       home[field] = value;
     } else home[field] = value;
@@ -1329,6 +1337,7 @@
     return true;
   }
 
+  function employeeCanResolveRequest(employee, card) { return card?.odiDamage ? employee?.role === "handyman" : Boolean(employee?.role && ROLES[employee.role]?.category === card?.category); }
   function effectiveProductivity(employee) { const mood = moodOf(employee); return employee.deceased ? 0 : Math.max(1, employee.productivity + (mood === "satisfied" ? 1 : mood === "dissatisfied" || mood === "veryDissatisfied" ? -1 : 0)); }
   function effectiveBaseProductivity(employee) { return effectiveProductivity(employee); }
   function overtimeFor(employee, additionalLabor) {
@@ -1711,7 +1720,7 @@
     if (!house || state.newHouseOssUsedTurn === state.turn || state.phase === "preparation" || state.phase === "bankruptcy") return;
     state.newHouseOssUsedTurn = state.turn;
     const cancelledAllTime = state.cancelledRequests.length;
-    const vote = ossVote(`Новый дом: ${house.name}`, 0, { includeReputation: true, area: house.area, cancelledCountOverride: cancelledAllTime, cancelledMultiplier: 0.1, logHouseAddress: house.address });
+    const vote = ossVote(`Новый дом: ${house.name}`, 0, { includeReputation: true, area: house.area, cancelledCountOverride: cancelledAllTime, cancelledMultiplier: 0.1, logHouseAddress: house.address, odiModifier: Number(house.odi) || 0 });
     if (vote.success) {
       addHomeToPortfolio({ ...house, baseMaintenance: Number.isFinite(house.baseMaintenance) ? house.baseMaintenance : CONFIG.economy.baseMaintenancePerHouse, tariffPerSquareMeter: CONFIG.economy.tariffPerSquareMeter, tariffOssResolvedYear: null, managedSinceYear: state.year, debtRecoverable: 0, debtIrrecoverable: 0, collectionStats: { billed: 0, collected: 0, periods: 0 }, lastCollectionRate: null, repairWarranties: {}, warrantyUntilTurn: null, unsafeSinceTurn: null, unsafeSinceYear: null, unsafeReasons: [], removed: false });
       state.houseDeck = state.houseDeck.filter(item => item.name !== house.name);
@@ -1853,7 +1862,7 @@
         return improvement && letter ? `<span class="${classes}" data-count="${count > 1 ? count : ""}" data-tooltip="${escapeHtml(tooltipLines.join("\n"))}" aria-label="${escapeHtml(tooltipLines.join(" · "))}" role="img" tabindex="0">${letter}</span>` : "";
       }).join("");
       const equipmentBadges = homeEquipmentBadges(home);
-      return `<article class="house-property-card">${unsafeNotice}<div class="house-card-heading"><div class="house-name-block"><h2><button type="button" class="house-name-edit" data-house="${escapeHtml(home.name)}" title="Переименовать дом"><span>${escapeHtml(home.name)}</span><span class="house-name-pencil" aria-hidden="true">✎</span></button></h2></div><div class="house-card-badges"><div class="house-equipment-badges" aria-label="Инженерное оборудование и уборка">${equipmentBadges}</div><div class="house-improvement-badges" aria-label="Утверждённые улучшения">${improvementBadges}</div></div></div><table class="house-info-table"><tbody><tr><th>Адрес</th><td colspan="3">${escapeHtml(home.address)}</td></tr><tr><th>Застройщик</th><td colspan="3"><span class="house-developer-name house-info-tooltip ${developerBankrupt(home) ? "developer-bankrupt-name" : ""}" data-tooltip="${developerConditionLabel(developerCondition(home.developerId))}" tabindex="0">${escapeHtml(developerDefinition(home.developerId)?.name || "Не указан")}</span></td></tr><tr><th>Класс</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(classTooltip)}" tabindex="0">${escapeHtml(homeClassName(home))}</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(serviceYearsTooltip)}" tabindex="0">Лет в УО</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(serviceYearsTooltip)}" tabindex="0">${quantity(serviceYears)}</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(ageTooltip)}" tabindex="0">t</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(ageTooltip)}" tabindex="0">${quantity(home.age || 0)} лет</td><th title="Площадь">S</th><td>${quantity(home.area)} м²</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(tariffTooltip)}" tabindex="0">Т</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(tariffTooltip)}" tabindex="0">${money(currentTariff(home))} ₽ / м²</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(maintenanceTooltip)}" tabindex="0">БО</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(maintenanceTooltip)}" tabindex="0">${money(maintenance)} ₽ / ход</td></tr>${improvementIncomeRow}<tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(collectionTooltip)}" tabindex="0">%</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(collectionTooltip)}" tabindex="0">${home.lastCollectionRate == null ? "—" : `${home.lastCollectionRate}%`} / ${collectionRate == null ? "—" : `${collectionRate}%`}</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(wearTooltip)}" tabindex="0">🛠️</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(wearTooltip)}" tabindex="0">${overallWear}%</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(debtTooltip)}" tabindex="0"><span class="house-debt-symbol">💰❌</span></th><td class="house-info-tooltip" data-tooltip="${escapeHtml(debtTooltip)}" tabindex="0">${money(homeDebt)} ₽</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(requestsTooltip)}" tabindex="0">Заявки</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(requestsTooltip)}" tabindex="0">${requestTotals.completed || 0}/${requestTotals.accepted || 0}</td></tr></tbody></table>${activeDeveloperWarranty || warrantyStatus ? `<div class="house-warranty-status"><b>Гарантия</b>${activeDeveloperWarranty ? "<span>Гарантия застройщика действует.</span>" : ""}${warrantyStatus}</div>` : ""}<div class="house-problems"><h3>Проблемы дома <span>оценка по категориям</span></h3><ul>${problems || '<li class="no-home-problems">Проблем не выявлено</li>'}</ul></div></article>`;
+      return `<article class="house-property-card">${unsafeNotice}<div class="house-card-heading"><div class="house-name-block"><h2><button type="button" class="house-name-edit" data-house="${escapeHtml(home.name)}" title="Переименовать дом"><span>${escapeHtml(home.name)}</span><span class="house-name-pencil" aria-hidden="true">✎</span></button></h2></div><div class="house-card-badges"><div class="house-equipment-badges" aria-label="Инженерное оборудование и уборка">${equipmentBadges}</div><div class="house-improvement-badges" aria-label="Утверждённые улучшения">${improvementBadges}</div></div></div><table class="house-info-table"><tbody><tr><th>Адрес</th><td colspan="3">${escapeHtml(home.address)}</td></tr><tr><th>ОДИ</th><td colspan="3">${quantity(home.odi || 0)}</td></tr><tr><th>Застройщик</th><td colspan="3"><span class="house-developer-name house-info-tooltip ${developerBankrupt(home) ? "developer-bankrupt-name" : ""}" data-tooltip="${developerConditionLabel(developerCondition(home.developerId))}" tabindex="0">${escapeHtml(developerDefinition(home.developerId)?.name || "Не указан")}</span></td></tr><tr><th>Класс</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(classTooltip)}" tabindex="0">${escapeHtml(homeClassName(home))}</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(serviceYearsTooltip)}" tabindex="0">Лет в УО</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(serviceYearsTooltip)}" tabindex="0">${quantity(serviceYears)}</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(ageTooltip)}" tabindex="0">t</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(ageTooltip)}" tabindex="0">${quantity(home.age || 0)} лет</td><th title="Площадь">S</th><td>${quantity(home.area)} м²</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(tariffTooltip)}" tabindex="0">Т</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(tariffTooltip)}" tabindex="0">${money(currentTariff(home))} ₽ / м²</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(maintenanceTooltip)}" tabindex="0">БО</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(maintenanceTooltip)}" tabindex="0">${money(maintenance)} ₽ / ход</td></tr>${improvementIncomeRow}<tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(collectionTooltip)}" tabindex="0">%</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(collectionTooltip)}" tabindex="0">${home.lastCollectionRate == null ? "—" : `${home.lastCollectionRate}%`} / ${collectionRate == null ? "—" : `${collectionRate}%`}</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(wearTooltip)}" tabindex="0">🛠️</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(wearTooltip)}" tabindex="0">${overallWear}%</td></tr><tr><th class="house-info-tooltip" data-tooltip="${escapeHtml(debtTooltip)}" tabindex="0"><span class="house-debt-symbol">💰❌</span></th><td class="house-info-tooltip" data-tooltip="${escapeHtml(debtTooltip)}" tabindex="0">${money(homeDebt)} ₽</td><th class="house-info-tooltip" data-tooltip="${escapeHtml(requestsTooltip)}" tabindex="0">Заявки</th><td class="house-info-tooltip" data-tooltip="${escapeHtml(requestsTooltip)}" tabindex="0">${requestTotals.completed || 0}/${requestTotals.accepted || 0}</td></tr></tbody></table>${activeDeveloperWarranty || warrantyStatus ? `<div class="house-warranty-status"><b>Гарантия</b>${activeDeveloperWarranty ? "<span>Гарантия застройщика действует.</span>" : ""}${warrantyStatus}</div>` : ""}<div class="house-problems"><h3>Проблемы дома <span>оценка по категориям</span></h3><ul>${problems || '<li class="no-home-problems">Проблем не выявлено</li>'}</ul></div></article>`;
     };
     elements.houseCard.innerHTML = managedHomes().map(renderHome).join("");
     elements.houseCard.querySelectorAll(".recognize-house-unsafe").forEach(button => button.addEventListener("click", () => {
@@ -3563,6 +3572,21 @@
     saveState(); render(); showToast(delayed ? "Судебное дело отложено на следующий ход." : "Не удалось отложить судебное дело.");
   }
 
+  function odiInvestigationChance(home) {
+    const improvementBonus = homeImprovementIds(home).reduce((sum, id) => sum + (Number(homeImprovementDefinition(id)?.odiInvestigationBonusPercent) || 0), 0);
+    const equipmentBonus = houseEquipmentIds(home).reduce((sum, id) => sum + (Number(HOUSE_EQUIPMENT[id]?.odiInvestigationBonusPercent) || 0), 0);
+    const specialistBonus = activeEmployees().reduce((sum, employee) => sum + (Number(employee.odiInvestigationBonusPercent) || 0), 0);
+    return Math.max(0, Math.min(100, 5 + improvementBonus + equipmentBonus + specialistBonus));
+  }
+  function findOdiDamageCulprit(index) {
+    const card = state.requests[index]; const home = managedHomeByName(card?.houseName);
+    if (state.phase !== "resolving" || !card?.outsiderDamage || card.resolved || card.culpritSearchAttempted) return;
+    const chance = odiInvestigationChance(home); card.culpritSearchAttempted = true;
+    const found = checkChance(`поиск виновника ущерба ОДИ «${card.title}»`, chance, `базовый шанс 5% + бонусы дома и специалистов ${chance - 5}%`);
+    if (found) { completeRequest(card, "culprit"); addLog(`Виновник ущерба ОДИ в доме «${home?.name || card.houseName}» найден и устранил весь ущерб самостоятельно. Расходов управляющей организации нет.`); showToast("Виновник найден и устранил ущерб ОДИ без затрат."); }
+    else { addLog(`Не удалось найти виновника ущерба ОДИ в доме «${home?.name || card.houseName}». Заявку можно выполнить разнорабочим или подрядчиком.`); showToast("Виновник не найден. Заявка остаётся активной."); }
+    saveState(); render();
+  }
   function renderRequests() {
     const priority = card => card.resolved || card.cancelled ? 3 : card.type === "paid" ? 0 : isEmergency(card) ? 1 : 2;
     const requestDisclosure = document.getElementById("requests-disclosure");
@@ -3574,7 +3598,7 @@
       const materialCost = requestMaterialPurchaseCost(card);
       const materialShortageUnits = materialShortage(materialUnits);
       const houseAddress = card.houseAddress || managedHomeByName(card.houseName)?.address || "Адрес не указан";
-      if (card.cancelled) return `<article class="request-card request-cancelled"><div class="request-icon">×</div><div class="request-info"><div class="request-meta"><span>${escapeHtml(houseAddress)}</span><span>${escapeHtml(requestSubjectLabel(card))}</span><span class="request-type-badge type-${card.type}">${card.devOssActionId ? "ОСС · инженерное оборудование" : card.homeImprovementId ? "ОСС · улучшение" : requestAttributeLabel(card.type)}</span><span class="labor-badge">${card.homeImprovementId || card.devOssActionId ? "Голосование собственников" : card.labor ? `${card.labor} трудозатрат` : "Только материалы"}</span><span class="cancelled-label">ОТМЕНЕНА</span></div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.description)}</p></div><div class="request-cost request-cancelled-status"><span>Отменена</span><span class="cancelled-x">×</span></div></article>`;
+      if (card.cancelled) return `<article class="request-card request-cancelled"><div class="request-icon">×</div><div class="request-info"><div class="request-meta"><span>${escapeHtml(houseAddress)}</span><span>${escapeHtml(requestSubjectLabel(card))}</span><span class="request-type-badge type-${card.type}">${card.devOssActionId ? "ОСС · инженерное оборудование" : card.homeImprovementId ? "ОСС · улучшение" : requestAttributeLabel(card)}</span><span class="labor-badge">${card.homeImprovementId || card.devOssActionId ? "Голосование собственников" : card.labor ? `${card.labor} трудозатрат` : "Только материалы"}</span><span class="cancelled-label">ОТМЕНЕНА</span></div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.description)}</p></div><div class="request-cost request-cancelled-status"><span>Отменена</span><span class="cancelled-x">×</span></div></article>`;
       if (card.devOssActionId) {
         const action = specialOssActionDefinition(card.devOssActionId);
         const home = managedHomeByName(card.houseName);
@@ -3593,7 +3617,7 @@
         const actions = !card.resolved ? `<div class="request-actions"><button type="button" class="solve-button improvement-oss-button" data-improvement-oss="${index}" ${state.phase !== "resolving" || limitReached ? "disabled" : ""}>${limitReached ? "Предел улучшения достигнут" : "Провести ОСС"}</button><button type="button" class="request-cancel-button" data-index="${index}" ${state.phase !== "resolving" ? "disabled" : ""}>Отменить</button></div>` : "";
         return `<article class="request-card improvement-request-card ${card.resolved ? "resolved" : ""}" data-request-card-id="${escapeHtml(card.id)}"><div class="request-icon">🏘️</div><div class="request-info"><div class="request-meta"><div class="request-meta-line"><span class="request-house-address">${escapeHtml(houseAddress)}</span><span class="request-type-badge type-ordinary">ОСС · улучшение</span></div><div class="request-meta-line"><span class="request-category">${escapeHtml(requestSubjectLabel(card))}</span><span class="labor-badge">Модификатор вопроса: +${improvement?.questionModifier || 0}</span></div></div><h3>${escapeHtml(improvement?.name || card.title)}</h3><p>${escapeHtml(improvement?.description || card.description)}${owned ? " · Это улучшение уже действует." : ""}</p><p class="request-material-line">${improvement?.classPlus ? `При принятии класс дома повышается на +${improvement.classPlus}, собираемость — на ${improvement.classPlus * 2} п.п.${improvement.maintenanceIncrease ? ` БО увеличится на ${money(improvement.maintenanceIncrease)} ₽ / ход.` : ""}` : improvement?.maintenanceIncrease ? `БО при принятии: +${money(improvement.maintenanceIncrease)} ₽ / ход.` : `При принятии: ${homeImprovementEffectText(improvement)}.`}</p></div><div class="request-cost">${status}${actions}</div></article>`;
       }
-      const workers = card.labor > 0 ? activeEmployees().filter(employee => employee.role && ROLES[employee.role].category === card.category) : [];
+      const workers = card.labor > 0 ? activeEmployees().filter(employee => employeeCanResolveRequest(employee, card)) : [];
       const isCarried = card.receivedTurn !== state.turn;
       const contractorMaterialCost = materialUnits * materialUnitCost(true) * CONFIG.economy.materialMarketPriceMultiplier;
       const combinedCashPrice = requestContractorWorkCost(card) + contractorMaterialCost;
@@ -3618,15 +3642,16 @@
         unpaidOvertimeActions.push(`<div class="request-action-row ${card.type === "paid" ? "paid-action-row" : ""}">${income}<button type="button" class="overtime-unpaid-button" data-worker="${escapeHtml(worker.id)}" data-index="${index}" ${disabled || !canCoverRequiredCost(materialCost) ? "disabled" : ""}>${label} · ${productivityLabel} · без премии, недовольство${materialCost ? ` · материалы ${money(materialCost)} ₽` : ""}${card.damageCompensation ? " · компенсация отдельно" : ""}</button></div>`);
       });
       return `<article class="request-card ${card.type === "paid" ? "paid-request-card" : ""} ${card.resolved ? "resolved" : ""} ${unpaid ? "request-overdue" : ""}" data-request-card-id="${escapeHtml(card.id)}">
-        <div class="request-icon">${escapeHtml(card.icon)}</div><div class="request-info"><div class="request-meta"><div class="request-meta-line"><span class="request-house-address">${escapeHtml(houseAddress)}</span><span class="request-type-badge type-${card.type}">${requestAttributeLabel(card.type)}</span>${card.repeat ? '<span class="repeat-request-badge">Повторная</span>' : ""}${unpaid ? '<span class="overdue-label">ПРОСРОЧЕНА</span>' : ""}${card.resolved ? `<span class="resolved-label">${card.resolvedBy === "contractor" ? "ВЫПОЛНЕНА ПОДРЯДЧИКОМ" : card.resolvedBy === "oss" ? "ВЫПОЛНЕНА ПО ОСС" : "РЕШЕНО"}</span>` : ""}</div><div class="request-meta-line"><span class="request-category">${escapeHtml(card.category)}</span><span class="labor-badge">Трудозатрат: ${quantity(card.labor || 0)}</span></div></div><div class="request-material-line">${card.type === "paid" ? "Материалы оплачивает заявитель" : `Материалы: ${quantity(materialUnits)} ед.${materialUnits === 0 ? " · не требуются" : materialShortageUnits > 0 ? ` · докупить ${quantity(materialShortageUnits)} ед. за ${money(materialCost)} ₽` : " · со склада"}`}${card.damageCompensation ? ` · ущерб выплачивается отдельно: ${money(card.damageCompensation)} ₽` : ""}</div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.description)}</p></div>
-        <div class="request-cost">${card.resolved ? '<div class="request-complete-status"><span>Выполнена</span><span class="done-check">✓</span></div>' : `<div class="request-actions">${regularWorkerActions.join("")}${paidOvertimeActions.join("")}${unpaidOvertimeActions.join("")}<div class="request-action-row contractor-action-row ${materialUnits > 0 ? "has-bundled-materials" : "single-contractor"} ${card.type === "paid" ? "paid-contractor-action-row" : ""}"><div class="contractor-method ${card.type === "paid" ? "paid-contractor-method" : ""}">${card.type === "paid" ? `<span class="action-income">${contractorNet >= 0 ? "+" : "−"}${money(Math.abs(contractorNet))} ₽</span>` : ""}<button type="button" class="solve-button" data-index="${index}" ${state.phase !== "resolving" ? "disabled" : ""}>Привлечь подрядчика · ${money(cashPrice)} ₽</button></div>${materialUnits > 0 ? `<div class="contractor-method ${card.type === "paid" ? "paid-contractor-method" : ""}">${card.type === "paid" ? `<span class="action-income">${combinedContractorNet >= 0 ? "+" : "−"}${money(Math.abs(combinedContractorNet))} ₽</span>` : ""}<button type="button" class="solve-button solve-material-button" data-index="${index}" data-combined="true" ${state.phase !== "resolving" ? "disabled" : ""}>Подрядчик + Материал: ${money(combinedCashPrice)} ₽</button></div>` : ""}</div>${isEmergency(card) ? '<span class="emergency-lock-note">Аварийную нельзя отменить</span>' : `<button type="button" class="request-cancel-button" data-index="${index}" ${state.phase !== "resolving" ? "disabled" : ""}>Отменить заявку</button>`}</div>`}</div>
+        <div class="request-icon">${escapeHtml(card.icon)}</div><div class="request-info"><div class="request-meta"><div class="request-meta-line"><span class="request-house-address">${escapeHtml(houseAddress)}</span><span class="request-type-badge type-${card.type}">${requestAttributeLabel(card)}</span>${card.repeat ? '<span class="repeat-request-badge">Повторная</span>' : ""}${unpaid ? '<span class="overdue-label">ПРОСРОЧЕНА</span>' : ""}${card.resolved ? `<span class="resolved-label">${card.resolvedBy === "contractor" ? "ВЫПОЛНЕНА ПОДРЯДЧИКОМ" : card.resolvedBy === "oss" ? "ВЫПОЛНЕНА ПО ОСС" : "РЕШЕНО"}</span>` : ""}</div><div class="request-meta-line"><span class="request-category">${escapeHtml(card.category)}</span><span class="labor-badge">Трудозатрат: ${quantity(card.labor || 0)}</span></div></div><div class="request-material-line">${card.type === "paid" ? "Материалы оплачивает заявитель" : `Материалы: ${quantity(materialUnits)} ед.${materialUnits === 0 ? " · не требуются" : materialShortageUnits > 0 ? ` · докупить ${quantity(materialShortageUnits)} ед. за ${money(materialCost)} ₽` : " · со склада"}`}${card.damageCompensation ? ` · ущерб выплачивается отдельно: ${money(card.damageCompensation)} ₽` : ""}</div><h3>${escapeHtml(card.title)}</h3><p>${escapeHtml(card.description)}</p></div>
+        <div class="request-cost">${card.resolved ? '<div class="request-complete-status"><span>Выполнена</span><span class="done-check">✓</span></div>' : `<div class="request-actions">${card.outsiderDamage ? `<button type="button" class="oss-action-button" data-find-odi-culprit="${index}" ${state.phase !== "resolving" || card.culpritSearchAttempted ? "disabled" : ""}>${card.culpritSearchAttempted ? "Поиск уже проведён" : `Найти виновника · ${money(odiInvestigationChance(managedHomeByName(card.houseName)))}%`}</button>` : ""}${regularWorkerActions.join("")}${paidOvertimeActions.join("")}${unpaidOvertimeActions.join("")}<div class="request-action-row contractor-action-row ${materialUnits > 0 ? "has-bundled-materials" : "single-contractor"} ${card.type === "paid" ? "paid-contractor-action-row" : ""}"><div class="contractor-method ${card.type === "paid" ? "paid-contractor-method" : ""}">${card.type === "paid" ? `<span class="action-income">${contractorNet >= 0 ? "+" : "−"}${money(Math.abs(contractorNet))} ₽</span>` : ""}<button type="button" class="solve-button" data-index="${index}" ${state.phase !== "resolving" ? "disabled" : ""}>Привлечь подрядчика · ${money(cashPrice)} ₽</button></div>${materialUnits > 0 ? `<div class="contractor-method ${card.type === "paid" ? "paid-contractor-method" : ""}">${card.type === "paid" ? `<span class="action-income">${combinedContractorNet >= 0 ? "+" : "−"}${money(Math.abs(combinedContractorNet))} ₽</span>` : ""}<button type="button" class="solve-button solve-material-button" data-index="${index}" data-combined="true" ${state.phase !== "resolving" ? "disabled" : ""}>Подрядчик + Материал: ${money(combinedCashPrice)} ₽</button></div>` : ""}</div>${isEmergency(card) ? '<span class="emergency-lock-note">Аварийную нельзя отменить</span>' : `<button type="button" class="request-cancel-button" data-index="${index}" ${state.phase !== "resolving" ? "disabled" : ""}>Отменить заявку</button>`}</div>`}</div>
       </article>`;
     }).join("");
     const representedCancelledIds = new Set(state.requests.filter(card => card.cancelled).map(card => card.id));
     const cancelledPool = state.cancelledRequests.filter(card => !card.returnedTurn && !representedCancelledIds.has(card.id));
-    const poolMarkup = cancelledPool.length ? `<details class="cancelled-request-pool"><summary>Пул отменённых заявок <span>${cancelledPool.length}</span></summary><div class="cancelled-pool-list">${cancelledPool.map(card => `<article class="cancelled-pool-item"><div><strong>${escapeHtml(card.houseAddress || managedHomeByName(card.houseName)?.address || "Адрес не указан")} · ${escapeHtml(card.title)}</strong><span>${escapeHtml(card.category)} · ${requestAttributeLabel(card.type)}${card.repeat ? " · уже повторная" : ""} · вернётся автоматически через ${Math.max(0, (card.returnAfterTurn || (state.turn + 4 * state.seasonDuration)) - state.turn)} ходов</span></div></article>`).join("")}</div></details>` : "";
+    const poolMarkup = cancelledPool.length ? `<details class="cancelled-request-pool"><summary>Пул отменённых заявок <span>${cancelledPool.length}</span></summary><div class="cancelled-pool-list">${cancelledPool.map(card => `<article class="cancelled-pool-item"><div><strong>${escapeHtml(card.houseAddress || managedHomeByName(card.houseName)?.address || "Адрес не указан")} · ${escapeHtml(card.title)}</strong><span>${escapeHtml(card.category)} · ${requestAttributeLabel(card)}${card.repeat ? " · уже повторная" : ""} · вернётся автоматически через ${Math.max(0, (card.returnAfterTurn || (state.turn + 4 * state.seasonDuration)) - state.turn)} ходов</span></div></article>`).join("")}</div></details>` : "";
     elements.list.innerHTML = `${requestMarkup || '<div class="empty-state"><div class="empty-icon">↘</div><div><strong>Новый день начинается</strong><p>После найма прими заявки, чтобы узнать, что случилось в доме.</p></div></div>'}${poolMarkup}`;
     elements.list.querySelectorAll(".solve-button").forEach(button => button.addEventListener("click", () => resolveWithMoney(Number(button.dataset.index), button.dataset.combined === "true")));
+    elements.list.querySelectorAll("[data-find-odi-culprit]").forEach(button => button.addEventListener("click", () => findOdiDamageCulprit(Number(button.dataset.findOdiCulprit)));
     elements.list.querySelectorAll(".staff-solve-button").forEach(button => button.addEventListener("click", () => resolveWithEmployee(Number(button.dataset.index), button.dataset.worker)));
     elements.list.querySelectorAll(".overtime-unpaid-button").forEach(button => button.addEventListener("click", () => resolveWithoutPremium(Number(button.dataset.index), button.dataset.worker)));
     elements.list.querySelectorAll(".request-cancel-button").forEach(button => button.addEventListener("click", () => cancelRequest(Number(button.dataset.index))));
@@ -3661,12 +3686,33 @@
       return `<details class="log-year-group" ${yearIndex === 0 ? "open" : ""}><summary>Год ${year || "—"}<span>${yearEntries} событий</span></summary><div class="log-year-turns">${turnMarkup}</div></details>`;
     }).join("");
   }
+  function annualCollectionForHome(home) {
+    const recorded = state.financialHistory.filter(record => record.year === state.year).reduce((sum, record) => sum + (Number(record.houses?.[home.name]?.collection) || 0), 0);
+    if (recorded > 0) return recorded;
+    return (state.houseCollectionHistory?.[home.name] || []).filter(record => record.year === state.year).reduce((sum, record) => sum + (Number(home.area) || 0) * currentTariff(home) * (Number(record.rate) || 0) / 100, 0);
+  }
+  function odiCurrentRepairCost(home) { return Math.round(annualCollectionForHome(home) * 0.1 * 100) / 100; }
+  function runOdiCurrentRepair(homeName) {
+    const home = managedHomeByName(homeName);
+    if (state.phase !== "annualReport" || !home || (Number(home.odi) || 0) >= 0 || home.odiRepairYear === state.year) return;
+    const cost = odiCurrentRepairCost(home);
+    if (state.capital < cost) { showToast(`Для текущего ремонта ОДИ нужно ${money(cost)} ₽.`); return; }
+    if (!changeCapital(-cost, "текущий ремонт ОДИ")) return;
+    const before = Math.min(0, Math.floor(Number(home.odi) || 0));
+    setHomeField(home, "odi", Math.min(0, before + 5));
+    setHomeField(home, "odiRepairYear", state.year);
+    const latest = state.financialHistory[state.financialHistory.length - 1];
+    if (latest?.year === state.year) { latest.odiRepairCosts = (latest.odiRepairCosts || 0) + cost; latest.houses ||= {}; latest.houses[home.name] ||= {}; latest.houses[home.name].odiRepairCosts = (latest.houses[home.name].odiRepairCosts || 0) + cost; }
+    addLog(`Текущий ремонт ОДИ в доме «${home.name}» (${home.address}): −${money(cost)} ₽, 10% от годового сбора ${money(annualCollectionForHome(home))} ₽; ОДИ ${before} → ${home.odi}.`);
+    saveState(); render(); showToast(`Текущий ремонт ОДИ проведён: −${money(cost)} ₽.`);
+  }
   function renderAnnualReport() {
     const report = state.lastAnnualReport;
     if (!report) { elements.annualReport.innerHTML = ""; return; }
     const counts = values => `<div class="report-count-grid"><div><span>Принято заявок</span><b>${values.accepted}</b></div><div><span>Выполнено заявок</span><b>${values.completed}</b></div><div><span>Отменено заявок</span><b>${values.cancelled}</b></div><div><span>Сотрудников нанято</span><b>${values.hired}</b></div><div><span>Сотрудников уволено</span><b>${values.fired}</b></div></div>`;
     const reputation = report.reputation || { start: state.reputation, end: state.reputation, cancellationPenalty: 0, marketerBonus: 0, unsafeHousePenalty: 0, solvencyBonus: 0, cleanHouseBonus: 0 };
     const repText = value => `${value > 0 ? "+" : ""}${value}`;
+    const odiRepairs = managedHomes().map(home => { const cost = odiCurrentRepairCost(home); const currentOdi = Number(home.odi) || 0; return currentOdi >= 0 ? `<div class="oss-result-note"><b>${escapeHtml(home.address)} · ${escapeHtml(home.name)}</b>: ОДИ ${currentOdi}, текущий ремонт не требуется.</div>` : home.odiRepairYear === state.year ? `<div class="oss-result-note"><b>${escapeHtml(home.address)} · ${escapeHtml(home.name)}</b>: текущий ремонт ОДИ уже проведён в этом отчёте; осталось ${currentOdi}.</div>` : `<div class="oss-tariff-controls"><b>${escapeHtml(home.address)} · ${escapeHtml(home.name)}</b><p>ОДИ: ${currentOdi}. Текущий ремонт повышает его на 5, до 0. Стоимость: 10% годового сбора дома (${money(annualCollectionForHome(home))} ₽) = ${money(cost)} ₽.</p><button class="oss-action-button" data-odi-repair="${escapeHtml(home.name)}" type="button" ${state.capital < cost ? "disabled" : ""}>Провести текущий ремонт ОДИ · ${money(cost)} ₽</button></div>`; }).join("");
     const tariffOss = managedHomes().map(home => home.tariffOssResolvedYear === state.year
       ? `<div class="oss-result-note"><b>${escapeHtml(home.address)} · ${escapeHtml(home.name)}</b>: решение по ОСС на тариф зафиксировано в этом году. Тариф дома: <b>${money(currentTariff(home))} ₽/м²</b>.</div>`
       : `<div class="oss-tariff-controls house-tariff-oss" data-tariff-house="${escapeHtml(home.name)}"><b>${escapeHtml(home.address)} · ${escapeHtml(home.name)}</b><label>Изменение тарифа, ₽/м²</label><input class="oss-tariff-increase" type="number" step="0.01" value="1"><button class="oss-action-button" data-run-tariff-oss="${escapeHtml(home.name)}" type="button">Провести ОСС для изменения тарифа</button><button class="oss-skip-button" data-skip-tariff-oss="${escapeHtml(home.name)}" type="button">Не проводить ОСС · получить +1 репутацию</button><p>Тариф дома: ${money(currentTariff(home))} ₽/м². Максимальное повышение при текущей репутации: ${maxTariffIncreasePercent(state.reputation)}% (${money(currentTariff(home) * maxTariffIncreasePercent(state.reputation) / 100)} ₽/м²). Превышение будет ограничено этим пределом. Отрицательное X снижает тариф; тариф не может стать ниже 0 ₽/м².</p></div>`).join("");
@@ -3681,7 +3727,7 @@
     const maximumDirectorSalary = maximumPortfolioCollection() * 0.5;
     const directorSalary = maximumPortfolioCollection() * state.directorSalaryPercent / 100;
     const directorSalaryBlock = `<section class="director-salary-panel"><div><p class="section-label">ВОЗНАГРАЖДЕНИЕ ДИРЕКТОРА</p><h3>Зарплата директора</h3><p>Процент от максимально возможного сбора со всех домов. Сумма будет переводиться на счёт учредителя каждый ход.</p></div><label for="director-salary-slider"><span>Доля максимального сбора: <b id="director-salary-percent">${state.directorSalaryPercent}%</b></span><input id="director-salary-slider" type="range" min="0" max="50" step="1" value="${state.directorSalaryPercent}"><span class="director-salary-values"><span>0% · 0 ₽/ход</span><b>Зарплата: <span id="director-salary-amount">${money(directorSalary)}</span> ₽/ход</b><span>50% · ${money(maximumDirectorSalary)} ₽/ход</span></span></label></section>`;
-    elements.annualReport.innerHTML = `<div class="report-heading"><div><p class="section-label">ИТОГИ ГОДА ${report.year}</p><h2>Годовой отчёт</h2></div><span class="report-stamp">ЗАКРЫТ</span></div>${reputationBlock}<div class="report-columns"><section class="report-column"><h3>За прошедший год</h3><div class="report-money"><div><span>Деньги на начало года</span><b>${money(report.capitalStart)} ₽</b></div><div><span>Деньги на конец года</span><b>${money(report.capitalEnd)} ₽</b></div></div>${counts(report.yearStats)}</section><section class="report-column"><h3>За всё время игры</h3>${counts(report.totals)}</section></div>${directorSalaryBlock}<p class="report-footnote">Отменённые заявки за игру: <b>${state.cancelledRequests.length}</b>. ${state.houses === 0 ? "В управлении пока нет домов; доступные объекты можно посмотреть на рынке недвижимости." : "Все невыполненные заявки автоматически отменены перед отчётом."}</p>${(noHomesAndNoMarket && CONFIG.rules.unsafeHouseEndsGame) ? `<div class="house-removed-notice">В управлении нет домов, и на рынке недвижимости не осталось доступных объектов. Игра завершена.</div>` : `<div class="annual-actions"><section class="house-tariff-oss-list"><h3>ОСС на изменение тарифа по домам</h3>${tariffOss || '<p>Нет домов в управлении.</p>'}</section><button class="primary-button next-year-button" id="next-year-button" type="button"><span>Начать новый год · лето</span><span class="button-arrow">↗</span></button></div>`}`;
+    elements.annualReport.innerHTML = `<div class="report-heading"><div><p class="section-label">ИТОГИ ГОДА ${report.year}</p><h2>Годовой отчёт</h2></div><span class="report-stamp">ЗАКРЫТ</span></div>${reputationBlock}<div class="report-columns"><section class="report-column"><h3>За прошедший год</h3><div class="report-money"><div><span>Деньги на начало года</span><b>${money(report.capitalStart)} ₽</b></div><div><span>Деньги на конец года</span><b>${money(report.capitalEnd)} ₽</b></div></div>${counts(report.yearStats)}</section><section class="report-column"><h3>За всё время игры</h3>${counts(report.totals)}</section></div>${directorSalaryBlock}<p class="report-footnote">Отменённые заявки за игру: <b>${state.cancelledRequests.length}</b>. ${state.houses === 0 ? "В управлении пока нет домов; доступные объекты можно посмотреть на рынке недвижимости." : "Все невыполненные заявки автоматически отменены перед отчётом."}</p>${(noHomesAndNoMarket && CONFIG.rules.unsafeHouseEndsGame) ? `<div class="house-removed-notice">В управлении нет домов, и на рынке недвижимости не осталось доступных объектов. Игра завершена.</div>` : `<div class="annual-actions"><section class="house-tariff-oss-list"><h3>Текущий ремонт ОДИ</h3>${odiRepairs || '<p>Нет домов в управлении.</p>'}</section><section class="house-tariff-oss-list"><h3>ОСС на изменение тарифа по домам</h3>${tariffOss || '<p>Нет домов в управлении.</p>'}</section><button class="primary-button next-year-button" id="next-year-button" type="button"><span>Начать новый год · лето</span><span class="button-arrow">↗</span></button></div>`}`;
     const directorSalarySlider = document.getElementById("director-salary-slider");
     directorSalarySlider?.addEventListener("input", () => {
       state.directorSalaryPercent = Math.max(0, Math.min(50, Number(directorSalarySlider.value) || 0));
@@ -3692,6 +3738,7 @@
       saveState();
     });
     document.getElementById("next-year-button")?.addEventListener("click", startNewYear);
+    elements.annualReport.querySelectorAll("[data-odi-repair]").forEach(button => button.addEventListener("click", () => runOdiCurrentRepair(button.dataset.odiRepair)));
     elements.annualReport.querySelectorAll("[data-run-tariff-oss]").forEach(button => button.addEventListener("click", () => runTariffOss(button.dataset.runTariffOss)));
     elements.annualReport.querySelectorAll("[data-skip-tariff-oss]").forEach(button => button.addEventListener("click", () => skipTariffOss(button.dataset.skipTariffOss)));
   }
@@ -3720,6 +3767,19 @@
     state.requests = state.cancelledRequests.filter(card => card.year === state.year).map(card => ({ ...card }));
     if (unresolved.length) addLog(`Перед годовым отчётом автоматически отменены все невыполненные заявки: ${unresolved.length}.`);
     return unresolved;
+  }
+  function applyOdiDamagePenalty(card, reason) {
+    const home = managedHomeByName(card?.houseName);
+    if (!home || card.odiPenaltyApplied) return;
+    const before = Math.min(0, Math.floor(Number(home.odi) || 0));
+    setHomeField(home, "odi", before - 1);
+    card.odiPenaltyApplied = true;
+    addLog(`Заявка «${card.title}» ${reason} без устранения ущерба ОДИ: показатель дома «${home.name}» снизился ${before} → ${home.odi}.`);
+  }
+  function expireOdiDamageRequests() {
+    const expired = state.requests.filter(card => card.odiDamage && !card.resolved && !card.cancelled);
+    expired.forEach(card => applyOdiDamagePenalty(card, "истекла по окончании сезона"));
+    if (expired.length) { const ids = new Set(expired.map(card => card.id)); state.requests = state.requests.filter(card => !ids.has(card.id)); addLog(`По окончании сезона сброшено заявок ущерба ОДИ: ${expired.length}.`); }
   }
   function changeReputation(delta) { state.reputation = Math.max(-50, Math.min(50, state.reputation + delta)); return state.reputation; }
   function applyAnnualReputation() {
@@ -3877,7 +3937,8 @@
       recordHouseRequest(request.houseName, "accepted");
       registerDamageClaim(request);
       created++;
-    }
+      const odiRequest = { id: `odi-problem-${state.turn}-${problem.id}-${created}`, title: `Ущерб ОДИ после проблемы «${problem.category}»`, description: `Нерешённая проблема «${problem.category}» привела к повреждению общего имущества.`, category: "Общестрой", labor: randomInteger(1, 3), materialCost: randomInteger(1, 5), type: "ordinary", damageCompensation: 0, payout: 0, icon: "🛠️", odiDamage: true, outsiderDamage: false, causedByProblemId: problem.id, resolved: false, cancelled: false, receivedTurn: state.turn, houseName: home.name, houseAddress: home.address };
+      state.requests.push(odiRequest); recordHouseRequest(odiRequest.houseName, "accepted"); created++;
     if (serviceLog.length) addLogSequence(serviceLog);
     if (created) {
       countEvent("accepted", created);
@@ -4246,7 +4307,9 @@
         const card = drawRequestForHome(pool, home, [...reservedIds, ...activeIds]);
         if (!card) { serviceLog.push(`${home.address}: нет доступных заявок для установленных ИО и улучшений.`); continue; }
         const type = card.type || "ordinary";
-        const accepted = { ...card, type, materialCost: type === "paid" ? 0 : Math.min(MAX_REQUEST_MATERIAL_UNITS, Math.max(0, Math.floor(Number.isFinite(card.materialCost) ? card.materialCost : 0))), damageCompensation: card.damageCompensation || 0, payout: card.payout || 0, resolved: false, id: `${state.turn}-${requestIndex++}`, receivedTurn: state.turn, houseName: home.name, houseAddress: home.address };
+        const labor = Array.isArray(card.laborRange) ? randomInteger(card.laborRange[0], card.laborRange[1]) : card.labor;
+        const materialUnits = Array.isArray(card.materialRange) ? randomInteger(card.materialRange[0], card.materialRange[1]) : card.materialCost;
+        const accepted = { ...card, labor, type, materialCost: type === "paid" ? 0 : Math.min(MAX_REQUEST_MATERIAL_UNITS, Math.max(0, Math.floor(Number.isFinite(materialUnits) ? materialUnits : 0))), damageCompensation: card.damageCompensation || 0, payout: card.payout || 0, resolved: false, id: `${state.turn}-${requestIndex++}`, receivedTurn: state.turn, houseName: home.name, houseAddress: home.address };
         if (contractorSuppressionFor(home, accepted, serviceLog, `заявку «${accepted.title}»`)) {
           serviceLog.push(`${home.address}: подрядчик предотвратил заявку «${accepted.title}».`);
           continue;
@@ -4310,24 +4373,27 @@
     const specialistModifier = activeEmployees().reduce((sum, employee) => sum + (Number.isFinite(employee.ossModifier) ? employee.ossModifier : CONFIG.oss?.specialistModifiers?.[employee.role] || 0), 0);
     const reputationModifier = options.includeReputation ? state.reputation * (CONFIG.oss?.reputationModifierPerPoint ?? 1) : 0;
     const resultBonus = Number.isFinite(options.resultBonus) ? options.resultBonus : 0;
+    const voteHome = options.homeName ? managedHomeByName(options.homeName) : null;
+    const odiModifier = Number.isFinite(options.odiModifier) ? Math.min(0, options.odiModifier) : voteHome ? Math.min(0, Number(voteHome.odi) || 0) : 0;
     const thresholdModifier = Number.isFinite(options.thresholdModifier) ? options.thresholdModifier : 0;
     const cancelledMultiplier = Number.isFinite(options.cancelledMultiplier) ? options.cancelledMultiplier : 0;
     const cancelledContribution = totalCancelled * cancelledMultiplier;
     const die = 1 + Math.floor(Math.random() * 6);
     const dieArea = voteArea / 5 * die;
-    const result = dieArea + specialistModifier + reputationModifier + resultBonus;
+    const result = dieArea + specialistModifier + reputationModifier + resultBonus + odiModifier;
     const threshold = voteArea / 2 + thresholdModifier + cancelledContribution + questionModifier;
     const success = result >= threshold;
     const yesArea = Math.min(voteArea, Math.max(0, result));
     const againstArea = Math.max(0, voteArea - yesArea);
     const animationId = `oss-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const record = { id: animationId, turn: state.turn, year: state.year, question, houseAddress: options.logHouseAddress || state.houseAddress, die, area: voteArea, reputation: state.reputation, specialistModifier, reputationModifier, resultBonus, thresholdModifier, roundThresholdUp: Boolean(options.roundThresholdUp), cancelledPeriodLabel: options.cancelledPeriodLabel || "", improvementId: options.improvementId || null, questionModifier, cancelledRequests: totalCancelled, cancelledMultiplier, cancelledContribution, result, threshold, success, yesArea, againstArea };
+    const record = { id: animationId, turn: state.turn, year: state.year, question, houseAddress: options.logHouseAddress || state.houseAddress, die, area: voteArea, reputation: state.reputation, specialistModifier, reputationModifier, resultBonus, thresholdModifier, roundThresholdUp: Boolean(options.roundThresholdUp), cancelledPeriodLabel: options.cancelledPeriodLabel || "", improvementId: options.improvementId || null, odiModifier, questionModifier, cancelledRequests: totalCancelled, cancelledMultiplier, cancelledContribution, result, threshold, success, yesArea, againstArea };
     state.ossHistory.unshift(record);
     state.ossHistory = state.ossHistory.slice(0, CONFIG.oss?.historyEntriesKept || 12);
     state.lastOssAnimationId = animationId;
     const resultTerms = [`${voteArea}/5 × ${die}`, `специалисты ${specialistModifier}`];
     if (options.includeReputation) resultTerms.push(`репутация ${state.reputation}`);
     if (resultBonus) resultTerms.push(`проблемы категории ${resultBonus}`);
+    if (odiModifier) resultTerms.push(`ОДИ ${odiModifier}`);
     const thresholdTerms = [options.roundThresholdUp ? `ceil(${voteArea}/2)` : `${voteArea}/2`];
     if (thresholdModifier && !options.roundThresholdUp) thresholdTerms.push(`+ ${thresholdModifier}`);
     if (cancelledMultiplier) thresholdTerms.push(`+ ${totalCancelled} × ${cancelledMultiplier}`);
@@ -4346,7 +4412,7 @@
     const yesArea = latest ? Number.isFinite(latest.yesArea) ? latest.yesArea : Math.min(latest.area || 0, Math.max(0, (latest.area || 0) / 5 * (latest.die || 0) + (latest.specialistModifier || 0) + (latest.reputationModifier || 0) + (latest.resultBonus || 0))) : 0;
     const againstArea = latest ? Number.isFinite(latest.againstArea) ? latest.againstArea : Math.max(0, (latest.area || 0) - yesArea) : 0;
     const fillPercent = value => latest?.area > 0 ? `${Math.max(0, Math.min(100, value / latest.area * 100))}%` : "0%";
-    const calcRows = latest ? `<div class="oss-calc-inputs"><b>Исходные данные</b><span>Площадь: ${money(latest.area)} м²</span><span>Репутация: ${latest.reputation ?? "—"}</span><span>Отменённые заявки${latest.cancelledPeriodLabel ? ` ${latest.cancelledPeriodLabel}` : ""}: ${latest.cancelledRequests}</span><span>Проблемы категории: ${latest.resultBonus || 0}</span><span>Модификаторы специалистов: ${money(latest.specialistModifier)}</span><span>Модификатор вопроса X: ${money(latest.questionModifier || 0)}</span><span>Бросок d6: ${latest.die}</span></div><div class="oss-calc-formula"><b>Расчёт</b><span>Результат: ${latest.area}/5 × ${latest.die} + ${money(latest.specialistModifier)}${latest.reputationModifier ? ` + ${money(latest.reputationModifier)}` : ""}${latest.resultBonus ? ` + ${latest.resultBonus}` : ""} = <strong>${money(latest.result)}</strong></span><span>Порог: ${latest.roundThresholdUp ? `ceil(${latest.area}/2)` : `${latest.area}/2`}${!latest.roundThresholdUp && latest.thresholdModifier ? ` + ${latest.thresholdModifier}` : ""}${latest.cancelledMultiplier ? ` + ${latest.cancelledRequests} × ${latest.cancelledMultiplier}` : ""}${latest.questionModifier ? ` + ${money(latest.questionModifier)}` : ""} = <strong>${money(latest.threshold)}</strong></span><strong class="oss-verdict ${latest.success ? "accepted" : "rejected"}" aria-label="${latest.success ? "ОСС принято" : "ОСС не принято"}">${latest.success ? "✓" : "×"}</strong></div>` : "";
+    const calcRows = latest ? `<div class="oss-calc-inputs"><b>Исходные данные</b><span>Площадь: ${money(latest.area)} м²</span><span>Репутация: ${latest.reputation ?? "—"}</span><span>Отменённые заявки${latest.cancelledPeriodLabel ? ` ${latest.cancelledPeriodLabel}` : ""}: ${latest.cancelledRequests}</span><span>Проблемы категории: ${latest.resultBonus || 0}</span><span>ОДИ дома: ${latest.odiModifier || 0}</span><span>Модификаторы специалистов: ${money(latest.specialistModifier)}</span><span>Модификатор вопроса X: ${money(latest.questionModifier || 0)}</span><span>Бросок d6: ${latest.die}</span></div><div class="oss-calc-formula"><b>Расчёт</b><span>Результат: ${latest.area}/5 × ${latest.die} + ${money(latest.specialistModifier)}${latest.reputationModifier ? ` + ${money(latest.reputationModifier)}` : ""}${latest.resultBonus ? ` + ${latest.resultBonus}` : ""}${latest.odiModifier ? ` + (${latest.odiModifier}) · ОДИ` : ""} = <strong>${money(latest.result)}</strong></span><span>Порог: ${latest.roundThresholdUp ? `ceil(${latest.area}/2)` : `${latest.area}/2`}${!latest.roundThresholdUp && latest.thresholdModifier ? ` + ${latest.thresholdModifier}` : ""}${latest.cancelledMultiplier ? ` + ${latest.cancelledRequests} × ${latest.cancelledMultiplier}` : ""}${latest.questionModifier ? ` + ${money(latest.questionModifier)}` : ""} = <strong>${money(latest.threshold)}</strong></span><strong class="oss-verdict ${latest.success ? "accepted" : "rejected"}" aria-label="${latest.success ? "ОСС принято" : "ОСС не принято"}">${latest.success ? "✓" : "×"}</strong></div>` : "";
     const latestVote = latest ? `<article class="oss-latest-vote"><div class="oss-latest-summary"><h3>${escapeHtml(latest.question)}${latest.houseAddress ? ` · ${escapeHtml(latest.houseAddress)}` : ""}</h3><div class="oss-latest-distribution"><div class="oss-vote-house" role="img" aria-label="Площадь за ${money(yesArea)} м², против ${money(againstArea)} м²"><span class="oss-house-fill oss-fill-yes" style="height:${fillPercent(yesArea)}"></span><span class="oss-house-fill oss-fill-against" style="height:${fillPercent(againstArea)};bottom:${fillPercent(yesArea)}"></span><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M5 42 50 5l45 37h-9v53H14V42Z"/></svg></div><div class="oss-vote-legend"><span><i class="legend-yes"></i>За: ${money(yesArea)} м² · ${fillPercent(yesArea)}</span><span><i class="legend-against"></i>Против: ${money(againstArea)} м² · ${fillPercent(againstArea)}</span></div></div></div><div class="oss-latest-details">${calcRows}</div></article>` : "";
     if (state.lastOssAnimationId && latest?.id === state.lastOssAnimationId) {
       disclosure.open = true;
@@ -4392,7 +4458,7 @@
     const homeCancelled = state.cancelledRequests.filter(card => card.houseName === home.name).length;
     const cappedRequest = requestedChange > change;
     const voteQuestion = `${direction} тариф на ${money(Math.abs(change))} ₽${cappedRequest ? ` (запрошено ${money(requestedChange)} ₽)` : ""}`;
-    const vote = ossVote(voteQuestion, change, { includeReputation: true, area: home.area, cancelledCountOverride: homeCancelled, cancelledMultiplier: 0.01, logHouseAddress: home.address });
+    const vote = ossVote(voteQuestion, change, { includeReputation: true, area: home.area, cancelledCountOverride: homeCancelled, cancelledMultiplier: 0.01, logHouseAddress: home.address, homeName: home.name });
     setHomeField(home, "tariffOssResolvedYear", state.year);
     if (vote.success) {
       setHomeField(home, "tariffPerSquareMeter", Math.round((currentTariff(home) + change) * 100) / 100);
@@ -4421,7 +4487,7 @@
       cancelledMultiplier: 1,
       cancelledPeriodLabel: "за год",
       improvementId: improvement.id,
-      logHouseAddress: home.address
+      logHouseAddress: home.address, homeName: home.name, odiModifier: Number(home.odi) || 0
     });
     card.ossAccepted = vote.success;
     if (vote.success) {
@@ -4453,7 +4519,7 @@
     const home = card ? managedHomeByName(card.houseName) : null;
     if (!card || card.resolved || card.cancelled || !action || !requestAvailableForHome(home, card)) return;
     const cancelledThisYear = state.cancelledRequests.filter(request => request.houseName === home.name && request.year === state.year).length;
-    const vote = ossVote(action.name, action.questionModifier || 0, { area: home.area, includeReputation: true, cancelledCountOverride: cancelledThisYear, cancelledMultiplier: 1, cancelledPeriodLabel: "за год", logHouseAddress: home.address });
+    const vote = ossVote(action.name, action.questionModifier || 0, { area: home.area, includeReputation: true, cancelledCountOverride: cancelledThisYear, cancelledMultiplier: 1, cancelledPeriodLabel: "за год", logHouseAddress: home.address, homeName: home.name });
     card.ossAccepted = vote.success;
     if (vote.success) {
       state.sealedGarbageChutes[home.name] = true;
@@ -4472,7 +4538,7 @@
     const wear = categoryProblems.reduce((sum, problem) => sum + problem.wear, 0);
     if (!categoryProblems.length || wear < (CONFIG.oss?.capitalRepairWearThresholdPercent ?? 60)) return;
     const homeCancelled = state.cancelledRequests.filter(card => card.houseName === houseName).length;
-    const vote = ossVote(`Капитальный ремонт: ${category}`, 0, { area: home.area, cancelledCountOverride: homeCancelled, resultBonus: categoryProblems.length, thresholdModifier: 1, logHouseAddress: home.address });
+    const vote = ossVote(`Капитальный ремонт: ${category}`, 0, { area: home.area, cancelledCountOverride: homeCancelled, resultBonus: categoryProblems.length, thresholdModifier: 1, logHouseAddress: home.address, homeName: home.name });
     state.ossVoteUsedCategories.push(voteKey);
     if (vote.success) {
       const completedStageCount = problemProjects().filter(project => project.houseName === houseName && project.category === category).reduce((sum, project) => sum + problemProjectRemainingStages(project).length, 0);
@@ -4724,7 +4790,7 @@
   function resolveWithEmployee(index, employeeId) {
     const card = state.requests[index];
     const employee = activeEmployees().find(person => person.id === employeeId);
-      if (!card || card.resolved || card.cancelled || !employee || ROLES[employee.role].category !== card.category || state.phase !== "resolving") return;
+      if (!card || card.resolved || card.cancelled || !employee || !employeeCanResolveRequest(employee, card) || state.phase !== "resolving") return;
     const plan = overtimeFor(employee, card.labor);
     if (card.problemId) { const laborValue = effectiveSalary(employee) / Math.max(1, effectiveProductivity(employee)) * card.labor + plan.premium; state.seasonFinancials.problemLabor += laborValue; recordHouseFinancial(card.houseName || state.houseName, "problemLabor", laborValue); }
     const materialUnits = requestMaterialUnits(card);
@@ -4759,7 +4825,7 @@
   function resolveWithoutPremium(index, employeeId) {
     const card = state.requests[index];
     const employee = activeEmployees().find(person => person.id === employeeId);
-    if (!card || card.resolved || card.cancelled || !employee || state.phase !== "resolving" || ROLES[employee.role].category !== card.category) return;
+    if (!card || card.resolved || card.cancelled || !employee || state.phase !== "resolving" || !employeeCanResolveRequest(employee, card)) return;
     const plan = overtimeFor(employee, card.labor);
     if (card.problemId) { const laborValue = effectiveSalary(employee) / Math.max(1, effectiveProductivity(employee)) * card.labor + plan.premium; state.seasonFinancials.problemLabor += laborValue; recordHouseFinancial(card.houseName || state.houseName, "problemLabor", laborValue); }
     if (!plan.premium) return;
@@ -4784,6 +4850,7 @@
   function cancelRequest(index) {
     const card = state.requests[index];
     if (!card || card.resolved || card.cancelled || isEmergency(card) || state.phase !== "resolving") return;
+    if (card.odiDamage) { applyOdiDamagePenalty(card, "отменена игроком"); state.requests.splice(index, 1); addLog(`Заявка «${card.title}» отменена игроком; ОДИ дома ухудшился на 1.`); saveState(); render(); showToast("Заявка по ущербу ОДИ отменена; показатель ОДИ снизился на 1."); return; }
     recordCancellation(card, "manual");
     addLog(`Заявка «${card.title}» отменена игроком.${card.homeImprovementId ? " Отмена предложения ОСС не меняет репутацию." : ""}`);
     saveState(); render(); showToast("Заявка отменена и учтена в отчёте.");
@@ -5082,6 +5149,7 @@
     if (seasonWillEnd) runReputationHouseVotes(seasonLog);
     addLogSequence(seasonLog);
     if (state.phase === "gameOver") { saveState(); render(); return; }
+    if (seasonWillEnd) expireOdiDamageRequests();
     if (seasonWillEnd && state.houses === 0 && availableRealEstateHomes().length === 0 && CONFIG.rules.unsafeHouseEndsGame && state.seasonIndex !== CONFIG.rules.annualReportSeasonIndex) {
       cancelUnresolvedForAnnualReport();
       const comparisonStart = previousAnnualReportReputation();

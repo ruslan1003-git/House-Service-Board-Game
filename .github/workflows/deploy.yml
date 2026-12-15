@@ -25,11 +25,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      - name: Check JavaScript
+        run: |
+          node --check game.js
+          node --check game-config.js
+          node --check contractors-config.js
       - name: Prepare public game files
         run: |
           mkdir site
-          cp index.html game.js game-config.js game-config.default.js contractors-config.js style.css site/
-          cp mobile.html mobile.css settings.html settings.css settings.js site/
+          cp index.html game.js game-config.js contractors-config.js style.css site/
+          touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
